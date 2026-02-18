@@ -1,0 +1,272 @@
+.settings-page {
+  --background: linear-gradient(180deg, #0a0a0f 0%, #12121a 50%, #0f0f14 100%);
+}
+
+.settings-header {
+  --background: transparent;
+}
+
+.settings-header ion-toolbar {
+  --background: rgba(10, 10, 15, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  --border-width: 0;
+}
+
+.back-icon {
+  color: white;
+  font-size: 1.4rem;
+}
+
+.header-title {
+  color: white;
+  font-weight: 600;
+}
+
+.settings-content {
+  --background: transparent;
+  --padding-start: 20px;
+  --padding-end: 20px;
+}
+
+/* Settings Section */
+.settings-section {
+  margin-bottom: 32px;
+}
+
+.section-label {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin: 24px 0 16px 0;
+  padding-left: 4px;
+}
+
+/* Profile Card */
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.profile-avatar-large {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  color: white;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.profile-subtitle {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Color Picker Card */
+.color-picker-card {
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 12px;
+}
+
+.setting-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.setting-icon {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.3rem;
+}
+
+.setting-title {
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+
+.color-option {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-option:hover {
+  transform: scale(1.05);
+}
+
+.color-option.active {
+  border-color: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.color-check {
+  color: white;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Settings Items */
+.settings-item {
+  --background: rgba(255, 255, 255, 0.03);
+  --border-color: rgba(255, 255, 255, 0.06);
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --min-height: 72px;
+  margin: 8px 0;
+  border-radius: 16px;
+  --border-radius: 16px;
+  --border-width: 1px;
+  --border-style: solid;
+}
+
+.settings-item:hover {
+  --background: rgba(255, 255, 255, 0.05);
+}
+
+.item-icon {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1.4rem;
+  margin-right: 8px;
+}
+
+.settings-item ion-label h3 {
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.settings-item ion-label p {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* Danger Items */
+.settings-item.danger {
+  --background: rgba(244, 63, 94, 0.05);
+  --border-color: rgba(244, 63, 94, 0.15);
+}
+
+.settings-item.danger:hover {
+  --background: rgba(244, 63, 94, 0.08);
+}
+
+.item-icon.danger {
+  color: #F43F5E;
+}
+
+.danger-text {
+  color: #F43F5E !important;
+}
+
+/* Toggle Styling */
+ion-toggle {
+  --background: rgba(255, 255, 255, 0.1);
+  --background-checked: var(--ion-color-primary, #F97316);
+  --handle-background: white;
+  --handle-background-checked: white;
+  width: 48px;
+  height: 28px;
+  --handle-width: 24px;
+  --handle-height: 24px;
+  --handle-spacing: 2px;
+}
+
+/* About Footer */
+.about-footer {
+  text-align: center;
+  padding: 40px 20px;
+  margin-top: 20px;
+}
+
+.app-tagline {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.app-copyright {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .color-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  
+  .profile-card {
+    padding: 20px;
+  }
+  
+  .profile-avatar-large {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+  }
+  
+  .profile-name {
+    font-size: 1.2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .settings-content {
+    --padding-start: 15%;
+    --padding-end: 15%;
+  }
+  
+  .color-grid {
+    max-width: 400px;
+  }
+}

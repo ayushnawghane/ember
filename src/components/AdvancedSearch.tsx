@@ -9,6 +9,7 @@ import {
 } from 'ionicons/icons';
 import type { Song } from '@/types';
 import { searchService, type SearchFilters } from '@/services/searchService';
+import './AdvancedSearch.css';
 
 interface AdvancedSearchProps {
   songs: Song[];

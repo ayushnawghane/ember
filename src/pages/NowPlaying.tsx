@@ -13,10 +13,12 @@ import {
   pause,
   playSkipForward,
   playSkipBack,
-  shuffle,
+  list,
+  heart,
   repeat,
   repeatOutline,
-  list
+  shuffle,
+  share
 } from 'ionicons/icons';
 import { useHistory } from 'react-router';
 import { usePlayer } from '@/contexts/PlayerContext';
@@ -28,6 +30,7 @@ const NowPlaying: React.FC = () => {
   const { state, togglePlay, seek, next, previous, toggleShuffle, toggleRepeat } = usePlayer();
   const { accentColor } = useProfile();
   const [currentTime, setCurrentTime] = useState(0);
+  const [isLiked, setIsLiked] = useState(false);
 
   useEffect(() => {
     setCurrentTime(state.currentTime);
@@ -61,8 +64,9 @@ const NowPlaying: React.FC = () => {
 
   return (
     <IonPage className="now-playing-page">
+      {/* Full Screen Background Image */}
       <div
-        className="background-blur"
+        className="fullscreen-artwork"
         style={{
           backgroundImage: state.currentSong.coverArt
             ? `url(${state.currentSong.coverArt})`
@@ -70,74 +74,80 @@ const NowPlaying: React.FC = () => {
         }}
       />
       
+      {/* Dark Gradient Overlay */}
+      <div className="gradient-overlay" />
+      
       <IonContent className="now-playing-content" fullscreen>
+        {/* Header */}
         <div className="now-playing-header">
-          <IonButton fill="clear" onClick={() => history.goBack()}>
-            <IonIcon icon={chevronDown} className="back-icon" />
+          <IonButton fill="clear" onClick={() => history.goBack()} className="header-btn">
+            <IonIcon icon={chevronDown} />
           </IonButton>
-          <IonText className="now-playing-label">Now Playing</IonText>
-          <IonButton fill="clear" routerLink="/queue">
-            <IonIcon icon={list} className="queue-icon" />
+          <IonButton fill="clear" className="header-btn" onClick={() => setIsLiked(!isLiked)}>
+            <IonIcon icon={heart} style={{ color: isLiked ? accentColor.value : 'white' }} />
+          </IonButton>
+        </div>
+
+        {/* Floating Action Buttons - Right Side */}
+        <div className="floating-actions">
+          <IonButton
+            fill="clear"
+            onClick={toggleShuffle}
+            className={`floating-btn ${state.shuffle ? 'active' : ''}`}
+            style={{ '--accent-color': accentColor.value } as any}
+          >
+            <IonIcon icon={shuffle} />
+          </IonButton>
+          <IonButton
+            fill="clear"
+            onClick={toggleRepeat}
+            className={`floating-btn ${state.repeat !== 'none' ? 'active' : ''}`}
+            style={{ '--accent-color': accentColor.value } as any}
+          >
+            <IonIcon icon={state.repeat === 'one' ? repeat : repeatOutline} />
+          </IonButton>
+          <IonButton fill="clear" className="floating-btn">
+            <IonIcon icon={share} />
+          </IonButton>
+          <IonButton fill="clear" routerLink="/queue" className="floating-btn queue-btn">
+            <IonIcon icon={list} />
             {state.queue.length > state.queueIndex + 1 && (
               <span className="queue-badge">{state.queue.length - state.queueIndex - 1}</span>
             )}
           </IonButton>
         </div>
 
-        <div className="album-artwork">
-          <div
-            className={`artwork-container ${state.isPlaying ? 'playing' : ''}`}
-            style={{
-              boxShadow: `0 20px 60px ${accentColor.value}40`
-            }}
-          >
-            {state.currentSong.coverArt ? (
-              <img src={state.currentSong.coverArt} alt={state.currentSong.title} />
-            ) : (
-              <div
-                className="default-artwork"
-                style={{ background: accentColor.gradient }}
-              >
-                <div className="vinyl-grooves"></div>
-              </div>
-            )}
+        {/* Bottom Controls Section */}
+        <div className="bottom-controls">
+          {/* Song Info */}
+          <div className="song-info-container">
+            <h1 className="song-title">{state.currentSong.title}</h1>
+            <p className="song-artist">{state.currentSong.artist}</p>
           </div>
-        </div>
 
-        <div className="song-info">
-          <h1 className="song-title">{state.currentSong.title}</h1>
-          <p className="song-artist">{state.currentSong.artist}</p>
-        </div>
-
-        <div className="progress-section">
-          <IonRange
-            value={currentTime}
-            min={0}
-            max={state.duration || 100}
-            onIonChange={handleSeek}
-            className="progress-bar"
-            style={{ '--bar-background-active': accentColor.value } as any}
-          />
-          <div className="time-display">
-            <IonText className="current-time">{formatTime(currentTime)}</IonText>
-            <IonText className="total-time">{formatTime(state.duration)}</IonText>
+          {/* Progress Bar */}
+          <div className="progress-container">
+            <IonRange
+              value={currentTime}
+              min={0}
+              max={state.duration || 100}
+              onIonChange={handleSeek}
+              className="progress-bar"
+              style={{ '--bar-background-active': accentColor.value } as any}
+            />
+            <div className="time-display">
+              <IonText className="current-time">{formatTime(currentTime)}</IonText>
+              <IonText className="total-time">{formatTime(state.duration)}</IonText>
+            </div>
           </div>
-        </div>
 
-        <div className="controls-section">
-          <IonButton
-            fill="clear"
-            onClick={toggleShuffle}
-            className={`control-btn shuffle-btn ${state.shuffle ? 'active' : ''}`}
-          >
-            <IonIcon icon={shuffle} />
-          </IonButton>
-
+          {/* Main Controls */}
           <div className="main-controls">
             <IonButton
               fill="clear"
               onClick={previous}
               className="control-btn skip-btn"
+              style={{ color: accentColor.value }}
             >
               <IonIcon icon={playSkipBack} />
             </IonButton>
@@ -146,7 +156,7 @@ const NowPlaying: React.FC = () => {
               fill="solid"
               onClick={togglePlay}
               className="play-btn"
-              style={{ '--background': accentColor.value } as any}
+              style={{ '--background': accentColor.value }}
             >
               <IonIcon icon={state.isPlaying ? pause : play} />
             </IonButton>
@@ -155,53 +165,9 @@ const NowPlaying: React.FC = () => {
               fill="clear"
               onClick={next}
               className="control-btn skip-btn"
+              style={{ color: accentColor.value }}
             >
               <IonIcon icon={playSkipForward} />
-            </IonButton>
-          </div>
-
-          <IonButton
-            fill="clear"
-            onClick={toggleRepeat}
-            className={`control-btn repeat-btn ${state.repeat !== 'none' ? 'active' : ''}`}
-          >
-            <IonIcon icon={state.repeat === 'one' ? repeat : repeatOutline} />
-          </IonButton>
-        </div>
-
-        {/* Up Next Section */}
-        {state.queue[state.queueIndex + 1] && (
-          <div className="up-next-section" onClick={() => history.push('/queue')}>
-            <div className="up-next-label">Up Next</div>
-            <div className="up-next-song">
-              <span className="up-next-title">{state.queue[state.queueIndex + 1].title}</span>
-              <span className="up-next-artist">{state.queue[state.queueIndex + 1].artist}</span>
-            </div>
-            {state.queue.length - state.queueIndex - 2 > 0 && (
-              <div className="up-next-count">+{state.queue.length - state.queueIndex - 2} more</div>
-            )}
-          </div>
-        )}
-
-        <div className="dynamic-island">
-          <div className="island-content">
-            <div
-              className="island-art"
-              style={{
-                background: state.currentSong.coverArt
-                  ? `url(${state.currentSong.coverArt})`
-                  : accentColor.gradient
-              }}
-            />
-            <div className="island-info">
-              <span className="island-title">{state.currentSong.title}</span>
-            </div>
-            <IonButton
-              fill="clear"
-              onClick={togglePlay}
-              className="island-play-btn"
-            >
-              <IonIcon icon={state.isPlaying ? pause : play} />
             </IonButton>
           </div>
         </div>
