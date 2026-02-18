@@ -6,3 +6,5 @@ export { PlayerControls } from './PlayerControls';
 export { ErrorBoundary } from './ErrorBoundary';
 export { Loading } from './Loading';
 export { EmptyState } from './EmptyState';
+export { AdvancedSearch } from './AdvancedSearch';
+export { BatchOperations } from './BatchOperations';

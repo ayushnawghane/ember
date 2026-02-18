@@ -9,46 +9,34 @@ import {
   IonIcon,
   IonFab,
   IonFabButton,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
   IonList,
   IonItem,
-  IonLabel,
-  IonThumbnail,
-  IonSearchbar,
-  IonSegment,
-  IonSegmentButton
+  IonThumbnail
 } from '@ionic/react';
-import { musicalNote, add, play, list, scan } from 'ionicons/icons';
+import { musicalNote, add, list, scan, folderOpen } from 'ionicons/icons';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useHistory } from 'react-router';
-import { SongListItem } from '@/components';
+import { SongListItem, AdvancedSearch, EmptyState } from '@/components';
 import type { Song } from '@/types';
 import './Library.css';
 
 const Library: React.FC = () => {
-  const history = useHistory();
+  const routerHistory = useHistory();
   const { songs, playlists } = useLibrary();
-  const { state: playerState, playQueue } = usePlayer();
+  const { state: playerState } = usePlayer();
   const { profile, accentColor } = useProfile();
-  const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'songs' | 'playlists'>('songs');
+  const [filteredSongs, setFilteredSongs] = useState<Song[]>(songs);
 
-  const filteredSongs = songs.filter(song =>
-    song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    song.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    song.album.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const handlePlaySong = (song: Song, index: number) => {
-    playQueue(filteredSongs, index);
-  };
-
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
+  // Update filtered songs when library changes
+  React.useEffect(() => {
+    setFilteredSongs(songs);
+  }, [songs]);
 
   return (
     <IonPage className="library-page">
@@ -60,15 +48,17 @@ const Library: React.FC = () => {
           <IonButton slot="end" fill="clear" routerLink="/scan">
             <IonIcon icon={scan} className="scan-icon" />
           </IonButton>
+          <IonButton slot="end" fill="clear" routerLink="/folders">
+            <IonIcon icon={folderOpen} className="folder-icon" />
+          </IonButton>
         </IonToolbar>
       </IonHeader>
 
       <IonContent className="library-content">
-        <IonSearchbar
-          value={searchQuery}
-          onIonChange={e => setSearchQuery(e.detail.value || '')}
-          placeholder="Search songs, artists, albums"
-          className="search-bar"
+        {/* Advanced Search */}
+        <AdvancedSearch 
+          songs={songs} 
+          onFilterChange={setFilteredSongs}
         />
 
         <IonSegment
@@ -89,17 +79,13 @@ const Library: React.FC = () => {
         {activeTab === 'songs' && (
           <div className="songs-section">
             {filteredSongs.length === 0 ? (
-              <div className="empty-state">
-                <IonIcon icon={musicalNote} className="empty-icon" />
-                <h3>No songs yet</h3>
-                <p>Scan your device to find your music</p>
-                <IonButton
-                  routerLink="/scan"
-                  style={{ '--background': accentColor.value } as any}
-                >
-                  Scan Library
-                </IonButton>
-              </div>
+              <EmptyState
+                icon={musicalNote}
+                title="No songs found"
+                message={songs.length === 0 ? "Scan your device to find your music" : "No songs match your search"}
+                actionLabel={songs.length === 0 ? "Scan Library" : undefined}
+                onAction={songs.length === 0 ? () => routerHistory.push('/scan') : undefined}
+              />
             ) : (
               <div className="songs-list">
                 {filteredSongs.map((song, index) => (
@@ -119,11 +105,11 @@ const Library: React.FC = () => {
         {activeTab === 'playlists' && (
           <div className="playlists-section">
             {playlists.length === 0 ? (
-              <div className="empty-state">
-                <IonIcon icon={list} className="empty-icon" />
-                <h3>No playlists yet</h3>
-                <p>Create your first playlist</p>
-              </div>
+              <EmptyState
+                icon={list}
+                title="No playlists yet"
+                message="Create your first playlist to organize your music"
+              />
             ) : (
               <IonList className="playlists-list">
                 {playlists.map(playlist => (

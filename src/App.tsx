@@ -12,6 +12,7 @@ import Playlists from '@/pages/Playlists';
 import NowPlaying from '@/pages/NowPlaying';
 import Scan from '@/pages/Scan';
 import Queue from '@/pages/Queue';
+import FolderView from '@/pages/FolderView';
 import { initializeApp } from '@/utils/capacitor';
 
 import '@ionic/react/css/core.css';
@@ -46,6 +47,7 @@ const AppContent = () => {
         <Route exact path="/now-playing" component={NowPlaying} />
         <Route exact path="/scan" component={Scan} />
         <Route exact path="/queue" component={Queue} />
+        <Route exact path="/folders" component={FolderView} />
         <Route exact path="/">
           <Redirect to={hasProfile ? "/library" : "/onboarding"} />
         </Route>

@@ -1,4 +1,6 @@
 import type { Song, PlayerState } from '@/types';
+import { mediaSessionService } from './mediaSessionService';
+import { notificationService } from './notificationService';
 
 class AudioPlayerService {
   private audio: HTMLAudioElement | null = null;
@@ -20,6 +22,34 @@ class AudioPlayerService {
 
   constructor() {
     this.initializeAudio();
+    this.initializeMediaSession();
+  }
+
+  private initializeMediaSession() {
+    // Initialize media session for lock screen controls
+    mediaSessionService.initialize({
+      onPlay: () => this.play(),
+      onPause: () => this.pause(),
+      onNext: () => this.next(),
+      onPrevious: () => this.previous(),
+      onSeek: (time) => {
+        if (time > 0) {
+          // Seek forward
+          this.seek(Math.min(this.state.currentTime + time, this.state.duration));
+        } else {
+          // Seek backward
+          this.seek(Math.max(this.state.currentTime + time, 0));
+        }
+      }
+    });
+
+    // Initialize notification controls
+    notificationService.setupNotificationActions(
+      () => this.togglePlay(),
+      () => this.next(),
+      () => this.previous(),
+      () => this.pause()
+    );
   }
 
   private initializeAudio() {
@@ -72,6 +102,10 @@ class AudioPlayerService {
     try {
       await this.audio.play();
       this.state.isPlaying = true;
+      
+      // Update media session and notification
+      this.updateMediaControls();
+      
       this.notifyListeners();
     } catch (error) {
       console.error('Error playing song:', error);
@@ -80,12 +114,29 @@ class AudioPlayerService {
     }
   }
 
+  private updateMediaControls() {
+    if (!this.state.currentSong) return;
+
+    // Update media session metadata (lock screen)
+    mediaSessionService.updateMetadata(this.state.currentSong);
+    mediaSessionService.updatePlaybackState(this.state);
+
+    // Show notification with controls
+    notificationService.showMediaNotification({
+      song: this.state.currentSong,
+      isPlaying: this.state.isPlaying,
+      duration: this.state.duration,
+      currentTime: this.state.currentTime
+    });
+  }
+
   async play() {
     if (!this.audio || !this.state.currentSong) return;
 
     try {
       await this.audio.play();
       this.state.isPlaying = true;
+      this.updateMediaControls();
       this.notifyListeners();
     } catch (error) {
       console.error('Error playing:', error);
@@ -96,6 +147,7 @@ class AudioPlayerService {
     if (!this.audio) return;
     this.audio.pause();
     this.state.isPlaying = false;
+    this.updateMediaControls();
     this.notifyListeners();
   }
 
