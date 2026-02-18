@@ -1,0 +1,339 @@
+.scan-page {
+  --background: linear-gradient(180deg, #0a0a0f 0%, #12121a 100%);
+}
+
+.scan-header {
+  --background: transparent;
+}
+
+.scan-header ion-toolbar {
+  --background: rgba(10, 10, 15, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.back-icon {
+  color: white;
+  font-size: 1.4rem;
+}
+
+.scan-title {
+  color: white;
+  font-weight: 600;
+}
+
+.scan-content {
+  --background: transparent;
+}
+
+.scan-container {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+}
+
+.scan-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.scan-illustration {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  margin-bottom: 32px;
+}
+
+.scan-ring {
+  position: absolute;
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  border-radius: 50%;
+  animation: ripple 3s infinite ease-out;
+}
+
+.ring-1 {
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.ring-2 {
+  width: 75%;
+  height: 75%;
+  top: 12.5%;
+  left: 12.5%;
+  animation-delay: -1s;
+}
+
+.ring-3 {
+  width: 50%;
+  height: 50%;
+  top: 25%;
+  left: 25%;
+  animation-delay: -2s;
+}
+
+.scan-center-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.5rem;
+  color: #8B5CF6;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+.scan-text h2 {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+}
+
+.scan-text p {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1rem;
+  margin: 0 0 32px 0;
+  line-height: 1.5;
+}
+
+.start-scan-btn {
+  --background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  --border-radius: 16px;
+  --padding-top: 20px;
+  --padding-bottom: 20px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+  max-width: 280px;
+  width: 100%;
+}
+
+.scanning-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.scanner-animation {
+  width: 200px;
+  height: 200px;
+  position: relative;
+  margin-bottom: 40px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(139, 92, 246, 0.05);
+}
+
+.scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #8B5CF6 50%, transparent 100%);
+  box-shadow: 0 0 20px #8B5CF6;
+  animation: scanLine 2s linear infinite;
+}
+
+@keyframes scanLine {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.scanner-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    linear-gradient(rgba(139, 92, 246, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.scan-stats {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-value {
+  color: #8B5CF6;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.current-file {
+  text-align: center;
+  margin-bottom: 24px;
+  max-width: 100%;
+}
+
+.file-label {
+  display: block;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.file-name {
+  display: block;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.scan-progress {
+  --progress-background: rgba(139, 92, 246, 0.2);
+  --progress-bar-background: linear-gradient(90deg, #8B5CF6 0%, #A78BFA 100%);
+  height: 4px;
+  border-radius: 2px;
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 24px;
+}
+
+.cancel-btn {
+  --color: rgba(255, 255, 255, 0.5);
+  font-weight: 500;
+}
+
+.scan-complete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.success-icon {
+  font-size: 5rem;
+  color: #10B981;
+  margin-bottom: 24px;
+}
+
+.scan-complete h2 {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+}
+
+.scan-complete p {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1rem;
+  margin: 0 0 32px 0;
+}
+
+.redirect-spinner {
+  color: #8B5CF6;
+  margin-bottom: 12px;
+}
+
+.redirect-text {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.9rem;
+}
+
+.scan-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.error-icon {
+  font-size: 5rem;
+  color: #F43F5E;
+  margin-bottom: 24px;
+}
+
+.scan-error h2 {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+}
+
+.scan-error p {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1rem;
+  margin: 0 0 32px 0;
+  max-width: 280px;
+}
+
+.retry-btn {
+  --background: linear-gradient(135deg, #F43F5E 0%, #FB7185 100%);
+  --border-radius: 16px;
+  --padding-top: 18px;
+  --padding-bottom: 18px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-transform: none;
+  max-width: 280px;
+  width: 100%;
+}

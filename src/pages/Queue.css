@@ -1,0 +1,289 @@
+.queue-page {
+  --background: linear-gradient(180deg, #0a0a0f 0%, #12121a 100%);
+}
+
+.queue-header {
+  --background: transparent;
+}
+
+.queue-header ion-toolbar {
+  --background: rgba(10, 10, 15, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.back-icon {
+  color: white;
+  font-size: 1.4rem;
+}
+
+.header-title {
+  color: white;
+  font-weight: 600;
+}
+
+.clear-btn {
+  --color: rgba(255, 255, 255, 0.6);
+}
+
+.queue-content {
+  --background: transparent;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+/* Tab Switcher */
+.tab-switcher {
+  display: flex;
+  margin: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.tab-btn ion-icon {
+  font-size: 1.2rem;
+}
+
+/* Section Titles */
+.section-title {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 24px 16px 12px 16px;
+}
+
+/* Now Playing Section */
+.now-playing-section {
+  margin-bottom: 8px;
+}
+
+.current-song-card {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  margin: 0 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.song-thumbnail {
+  --size: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.song-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.default-cover {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.default-cover ion-icon {
+  font-size: 1.5rem;
+}
+
+.song-info {
+  flex: 1;
+  margin-left: 16px;
+  overflow: hidden;
+}
+
+.song-title {
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-artist {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Playing Indicator Animation */
+.playing-indicator {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+  margin-left: 12px;
+}
+
+.bar {
+  width: 3px;
+  background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  border-radius: 2px;
+  animation: soundBars 1.2s ease-in-out infinite;
+}
+
+.bar:nth-child(1) {
+  height: 30%;
+  animation-delay: 0s;
+}
+
+.bar:nth-child(2) {
+  height: 70%;
+  animation-delay: 0.2s;
+}
+
+.bar:nth-child(3) {
+  height: 50%;
+  animation-delay: 0.4s;
+}
+
+@keyframes soundBars {
+  0%, 100% {
+    transform: scaleY(0.5);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Queue List */
+.queue-list,
+.history-list {
+  background: transparent;
+  padding: 0 8px;
+}
+
+.queue-item,
+.history-item {
+  --background: transparent;
+  --border-color: rgba(255, 255, 255, 0.05);
+  --padding-start: 12px;
+  --padding-end: 8px;
+  --min-height: 64px;
+  margin: 4px 8px;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.queue-item:hover,
+.history-item:hover {
+  --background: rgba(255, 255, 255, 0.03);
+}
+
+.drag-handle {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 1.2rem;
+  cursor: grab;
+  padding: 8px;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.song-thumbnail-small {
+  --size: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.default-cover-small {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.default-cover-small ion-icon {
+  font-size: 1.2rem;
+}
+
+.song-details {
+  margin: 0 12px;
+  overflow: hidden;
+}
+
+.song-details .song-title {
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.song-details .song-artist {
+  font-size: 0.8rem;
+}
+
+.song-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.song-actions ion-button {
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+/* History Section */
+.history-section {
+  padding-top: 8px;
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+  .queue-content {
+    --padding-start: 20%;
+    --padding-end: 20%;
+  }
+  
+  .current-song-card {
+    margin: 0 20%;
+  }
+  
+  .tab-switcher {
+    margin: 16px 20%;
+  }
+  
+  .section-title {
+    margin-left: 20%;
+    margin-right: 20%;
+  }
+}
