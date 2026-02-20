@@ -24,8 +24,7 @@ export const SongListItem: React.FC<SongListItemProps> = ({
   song, 
   index, 
   songs, 
-  isActive = false,
-  showAddToPlaylist = false
+  isActive = false
 }) => {
   const { accentColor } = useProfile();
   const { 

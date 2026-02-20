@@ -19,7 +19,6 @@ interface UseAudioPlayerReturn {
 export function useAudioPlayer(): UseAudioPlayerReturn {
   const { state, togglePlay, seek, setVolume } = usePlayer();
   const [progress, setProgress] = useState(0);
-  const animationRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (state.duration > 0) {

@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Song, Playlist, PlayerState } from '@/types';
+import type { Song, Playlist } from '@/types';
 import { storageService } from '@/services/storage';
-import { audioPlayerService } from '@/services/audioPlayer';
 
 interface LibraryContextType {
   songs: Song[];
@@ -23,8 +22,8 @@ const LibraryContext = createContext<LibraryContextType | undefined>(undefined);
 export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [songs, setSongs] = useState<Song[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
-  const [isScanning, setIsScanning] = useState(false);
-  const [scanProgress, setScanProgress] = useState<{ current: number; total: number; currentFile: string } | null>(null);
+  const [isScanning] = useState(false);
+  const [scanProgress] = useState<{ current: number; total: number; currentFile: string } | null>(null);
 
   useEffect(() => {
     loadLibrary();

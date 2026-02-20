@@ -10,13 +10,6 @@ interface SearchFilters {
 }
 
 class SearchService {
-  private fuseOptions = {
-    keys: ['title', 'artist', 'album'],
-    threshold: 0.4,
-    includeScore: true,
-    ignoreLocation: true
-  };
-
   // Fuzzy search implementation
   fuzzySearch(query: string, songs: Song[]): Song[] {
     if (!query.trim()) return songs;

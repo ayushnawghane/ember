@@ -22,12 +22,12 @@ import { useHistory } from 'react-router';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
-import type { Playlist, Song } from '@/types';
+import type { Playlist } from '@/types';
 import './Playlists.css';
 
 const Playlists: React.FC = () => {
   const history = useHistory();
-  const { playlists, songs, createPlaylist, deletePlaylist, getPlaylistSongs } = useLibrary();
+  const { playlists, createPlaylist, deletePlaylist, getPlaylistSongs } = useLibrary();
   const { playQueue } = usePlayer();
   const { accentColor } = useProfile();
   const [showCreateModal, setShowCreateModal] = useState(false);

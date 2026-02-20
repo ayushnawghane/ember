@@ -9,7 +9,8 @@ import {
   IonLabel,
   IonList,
   IonItem,
-  IonThumbnail
+  IonThumbnail,
+  useIonViewWillEnter
 } from '@ionic/react';
 import { 
   musicalNote, 
@@ -31,7 +32,7 @@ import './Library.css';
 
 const Library: React.FC = () => {
   const routerHistory = useHistory();
-  const { songs, playlists } = useLibrary();
+  const { songs, playlists, refreshLibrary } = useLibrary();
   const { state: playerState, playQueue } = usePlayer();
   const { profile, accentColor } = useProfile();
   const [activeTab, setActiveTab] = useState<'foryou' | 'songs' | 'playlists'>('foryou');
@@ -42,6 +43,10 @@ const Library: React.FC = () => {
   React.useEffect(() => {
     setFilteredSongs(songs);
   }, [songs]);
+
+  useIonViewWillEnter(() => {
+    void refreshLibrary();
+  });
 
   // Get recently added songs
   const recentlyAdded = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);

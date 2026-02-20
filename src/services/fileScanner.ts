@@ -1,22 +1,220 @@
+import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import type { Song, ScanProgress } from '@/types';
+import { FolderScanner } from '@/plugins/folderScanner';
 
 class FileScannerService {
   private supportedFormats = ['.mp3', '.m4a', '.flac', '.wav', '.ogg', '.aac', '.wma'];
   private scanCancelled: boolean = false;
 
+  private ensureSingleTrailingSlash(value: string): string {
+    return value.replace(/\/+$/, '') + '/';
+  }
+
+  private safeDecodeURIComponent(value: string): string {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+
+  private looksLikeSafPath(path: string): boolean {
+    return path.startsWith('content://') ||
+      path.includes('/tree/') ||
+      path.includes('/document/') ||
+      path.includes('externalstorage.documents');
+  }
+
+  private normalizeContentLikePath(path: string): string {
+    const normalized = path.replace(/\\/g, '/');
+    if (normalized.startsWith('content://')) {
+      return normalized;
+    }
+    if (normalized.startsWith('/com.android.') || normalized.startsWith('/com.google.android.')) {
+      return `content://${normalized.replace(/^\/+/, '')}`;
+    }
+    return normalized;
+  }
+
+  private resolveSafPathToAbsolutePath(path: string): string | null {
+    const normalized = this.normalizeContentLikePath(path);
+    const decoded = this.safeDecodeURIComponent(normalized);
+
+    const primaryMatch = decoded.match(/(?:tree|document)\/primary:([^?#]+)/i) ||
+      decoded.match(/primary:([^?#]+)/i);
+    if (primaryMatch?.[1]) {
+      const relativePath = primaryMatch[1].replace(/^\/+/, '').replace(/\/+$/, '');
+      return `/storage/emulated/0/${relativePath}`.replace(/\/+/g, '/');
+    }
+
+    const encodedPrimaryMatch = normalized.match(/primary%3A([^?#]+)/i);
+    if (encodedPrimaryMatch?.[1]) {
+      const decodedRelativePath = this.safeDecodeURIComponent(encodedPrimaryMatch[1])
+        .replace(/^\/+/, '')
+        .replace(/\/+$/, '');
+      return `/storage/emulated/0/${decodedRelativePath}`.replace(/\/+/g, '/');
+    }
+
+    return null;
+  }
+
+  private normalizeScanRoot(path: string): string {
+    const normalized = path.trim().replace(/\\/g, '/');
+    const resolvedSafPath = this.resolveSafPathToAbsolutePath(normalized);
+    if (resolvedSafPath) {
+      return resolvedSafPath;
+    }
+    return normalized;
+  }
+
+  private toExternalStorageRelativePath(path: string): string | null {
+    const normalized = path.replace(/\\/g, '/');
+    const emulatedPrefix = this.ensureSingleTrailingSlash('/storage/emulated/0');
+    const sdcardPrefix = this.ensureSingleTrailingSlash('/sdcard');
+
+    if (normalized.startsWith(emulatedPrefix)) {
+      return normalized.slice(emulatedPrefix.length).replace(/^\/+/, '');
+    }
+    if (normalized.startsWith(sdcardPrefix)) {
+      return normalized.slice(sdcardPrefix.length).replace(/^\/+/, '');
+    }
+
+    return null;
+  }
+
+  getDirectoryLabel(path: string): string {
+    const resolvedPath = this.resolveSafPathToAbsolutePath(path);
+    const labelTarget = (resolvedPath || this.safeDecodeURIComponent(path))
+      .replace(/\\/g, '/')
+      .replace(/\/+$/, '');
+    const segments = labelTarget.split('/').filter(Boolean);
+    return segments[segments.length - 1] || path;
+  }
+
   async scanDirectories(
     directories: string[] = ['Music', 'Documents', 'Download'],
     onProgress?: (progress: ScanProgress) => void
   ): Promise<Song[]> {
+    if (Capacitor.getPlatform() === 'android') {
+      return this.scanDirectoriesAndroid(directories, onProgress);
+    }
+
     this.scanCancelled = false;
     const allFiles: string[] = [];
+    const normalizedDirectories = directories
+      .map((dir) => this.normalizeScanRoot(dir))
+      .filter((dir) => dir.length > 0);
 
     try {
-      for (const dir of directories) {
+      const scanErrors: string[] = [];
+      for (const dir of normalizedDirectories) {
         if (this.scanCancelled) break;
-        const files = await this.scanDirectory(dir, onProgress);
-        allFiles.push(...files);
+        try {
+          const files = await this.scanDirectory(dir, onProgress);
+          allFiles.push(...files);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : `Cannot access ${dir}`;
+          scanErrors.push(message);
+          console.warn(`Cannot access directory ${dir}:`, error);
+        }
+      }
+
+      if (allFiles.length === 0 && scanErrors.length > 0) {
+        throw new Error(scanErrors[0]);
+      }
+      if (allFiles.length === 0) {
+        throw new Error('No supported audio files found in the selected folder.');
+      }
+
+      const songs: Song[] = [];
+      for (let i = 0; i < allFiles.length; i++) {
+        if (this.scanCancelled) break;
+
+        const filePath = allFiles[i];
+        onProgress?.({
+          current: i + 1,
+          total: allFiles.length,
+          currentFile: filePath,
+          status: 'parsing'
+        });
+
+        try {
+          const song = await this.extractMetadata(filePath);
+          if (song) {
+            songs.push(song);
+          }
+        } catch (error) {
+          console.error(`Error parsing ${filePath}:`, error);
+        }
+      }
+
+      onProgress?.({
+        current: allFiles.length,
+        total: allFiles.length,
+        currentFile: '',
+        status: 'complete'
+      });
+
+      return songs;
+    } catch (error) {
+      onProgress?.({
+        current: 0,
+        total: 0,
+        currentFile: '',
+        status: 'error'
+      });
+      throw error;
+    }
+  }
+
+  private async scanDirectoriesAndroid(
+    directories: string[],
+    onProgress?: (progress: ScanProgress) => void
+  ): Promise<Song[]> {
+    this.scanCancelled = false;
+    const allFiles: string[] = [];
+    const normalizedDirectories = directories
+      .map((dir) => dir.trim())
+      .filter((dir) => dir.length > 0);
+
+    try {
+      const scanErrors: string[] = [];
+      for (const directory of normalizedDirectories) {
+        if (this.scanCancelled) break;
+
+        const directoryInput = this.looksLikeSafPath(directory)
+          ? this.normalizeContentLikePath(directory)
+          : this.normalizeScanRoot(directory);
+
+        try {
+          const result = await FolderScanner.listAudioFiles({ directoryUri: directoryInput });
+          for (const file of result.files || []) {
+            if (this.scanCancelled) break;
+            const candidatePath = file.uri || file.path;
+            if (!candidatePath) {
+              continue;
+            }
+            allFiles.push(candidatePath);
+            onProgress?.({
+              current: allFiles.length,
+              total: -1,
+              currentFile: file.name || candidatePath,
+              status: 'scanning'
+            });
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : `Cannot access ${directoryInput}`;
+          scanErrors.push(message);
+          console.warn(`Cannot access directory ${directoryInput}:`, error);
+        }
+      }
+
+      if (allFiles.length === 0 && scanErrors.length > 0) {
+        throw new Error(scanErrors[0]);
+      }
+      if (allFiles.length === 0) {
+        throw new Error('No supported audio files found in the selected folder.');
       }
 
       const songs: Song[] = [];
@@ -65,40 +263,151 @@ class FileScannerService {
     onProgress?: (progress: ScanProgress) => void
   ): Promise<string[]> {
     const files: string[] = [];
+    const result = await this.readDirectory(path);
 
-    try {
-      const result = await Filesystem.readdir({
-        path: path,
-        directory: Directory.ExternalStorage
-      });
-
-      for (const entry of result.files) {
-        if (this.scanCancelled) break;
-
-        const fullPath = `${path}/${entry.name}`;
-
-        if (entry.type === 'directory') {
-          const subFiles = await this.scanDirectory(fullPath, onProgress);
-          files.push(...subFiles);
-        } else if (this.isAudioFile(entry.name)) {
-          files.push(fullPath);
-        }
-
-        onProgress?.({
-          current: files.length,
-          total: -1,
-          currentFile: fullPath,
-          status: 'scanning'
-        });
+    for (const rawEntry of result.files as unknown[]) {
+      if (this.scanCancelled) break;
+      const entry = this.normalizeDirectoryEntry(rawEntry);
+      if (!entry) {
+        continue;
       }
-    } catch (error) {
-      console.warn(`Cannot access directory ${path}:`, error);
+
+      const entryPath = entry.uri || this.joinPath(path, entry.name);
+
+      if (entry.type === 'directory') {
+        try {
+          const subFiles = await this.scanDirectory(entryPath, onProgress);
+          files.push(...subFiles);
+        } catch (error) {
+          console.warn(`Cannot access subdirectory ${entryPath}:`, error);
+        }
+      } else if (entry.type === 'file') {
+        if (this.isAudioFile(entry.name)) {
+          files.push(entryPath);
+        }
+      } else if (this.isAudioFile(entry.name)) {
+        files.push(entryPath);
+      }
+
+      onProgress?.({
+        current: files.length,
+        total: -1,
+        currentFile: entryPath,
+        status: 'scanning'
+      });
     }
 
     return files;
   }
 
+  private async readDirectory(path: string) {
+    const normalizedPath = path.trim().replace(/\\/g, '/');
+    const normalizedRootPath = this.normalizeScanRoot(normalizedPath);
+    const normalizedContentLikePath = this.normalizeContentLikePath(normalizedPath);
+    const resolvedSafAbsolutePath = this.resolveSafPathToAbsolutePath(normalizedPath);
+    const attempts: Array<{ label: string; options: { path: string; directory?: Directory } }> = [];
+    const seenAttempts = new Set<string>();
+
+    const pushAttempt = (label: string, options: { path: string; directory?: Directory }) => {
+      const key = `${options.directory ?? 'none'}::${options.path}`;
+      if (seenAttempts.has(key)) {
+        return;
+      }
+      seenAttempts.add(key);
+      attempts.push({ label, options });
+    };
+
+    const isAbsolutePath = normalizedRootPath.startsWith('/') || normalizedRootPath.startsWith('file://');
+    const relativeFromNormalizedPath = this.toExternalStorageRelativePath(normalizedRootPath);
+    const relativeFromResolvedSafPath = resolvedSafAbsolutePath
+      ? this.toExternalStorageRelativePath(resolvedSafAbsolutePath)
+      : null;
+
+    if (this.looksLikeSafPath(normalizedPath)) {
+      pushAttempt('SAF content URI', { path: normalizedContentLikePath });
+      if (resolvedSafAbsolutePath) {
+        pushAttempt('resolved absolute path', { path: resolvedSafAbsolutePath });
+      }
+      if (relativeFromResolvedSafPath !== null) {
+        pushAttempt('resolved external storage path', {
+          path: relativeFromResolvedSafPath,
+          directory: Directory.ExternalStorage
+        });
+      }
+    } else if (relativeFromNormalizedPath !== null) {
+      pushAttempt('external storage path', {
+        path: relativeFromNormalizedPath,
+        directory: Directory.ExternalStorage
+      });
+      pushAttempt('absolute path', { path: normalizedRootPath });
+    } else if (isAbsolutePath) {
+      pushAttempt('absolute path', { path: normalizedRootPath });
+    } else {
+      pushAttempt('relative external storage path', {
+        path: normalizedRootPath,
+        directory: Directory.ExternalStorage
+      });
+      pushAttempt('relative absolute emulated path', {
+        path: `/storage/emulated/0/${normalizedRootPath.replace(/^\/+/, '')}`
+      });
+    }
+
+    let lastError: unknown = null;
+    for (const attempt of attempts) {
+      try {
+        return await Filesystem.readdir(attempt.options);
+      } catch (error) {
+        lastError = error;
+        console.warn(`Directory read attempt failed (${attempt.label}):`, attempt.options.path, error);
+      }
+    }
+
+    const errorMessage = lastError instanceof Error ? lastError.message : 'Unable to access selected folder.';
+    throw new Error(errorMessage);
+  }
+
+  private normalizeDirectoryEntry(rawEntry: unknown): {
+    name: string;
+    type: 'directory' | 'file' | 'unknown';
+    uri?: string;
+  } | null {
+    if (typeof rawEntry === 'string') {
+      return {
+        name: rawEntry,
+        type: 'unknown'
+      };
+    }
+
+    if (!rawEntry || typeof rawEntry !== 'object') {
+      return null;
+    }
+
+    const entry = rawEntry as Record<string, unknown>;
+    const name = typeof entry.name === 'string' ? entry.name : '';
+    if (!name) {
+      return null;
+    }
+
+    const type = entry.type === 'directory' || entry.type === 'file'
+      ? entry.type
+      : 'unknown';
+
+    const uri = typeof entry.uri === 'string' && entry.uri.length > 0
+      ? entry.uri
+      : undefined;
+
+    return { name, type, uri };
+  }
+
+  private joinPath(parentPath: string, entryName: string): string {
+    const normalizedParentPath = parentPath.replace(/\\/g, '/').replace(/\/+$/, '');
+    return `${normalizedParentPath}/${entryName}`;
+  }
+
   private isAudioFile(filename: string): boolean {
+    if (!filename || !filename.includes('.')) {
+      return false;
+    }
     const ext = filename.toLowerCase().slice(filename.lastIndexOf('.'));
     return this.supportedFormats.includes(ext);
   }
@@ -136,7 +445,9 @@ class FileScannerService {
   }
 
   private getFileName(filePath: string): string {
-    return filePath.split('/').pop()?.replace(/\.[^/.]+$/, '') || 'Unknown';
+    const decodedPath = this.safeDecodeURIComponent(filePath).replace(/\\/g, '/');
+    const normalizedName = decodedPath.split('/').pop()?.split(':').pop() || '';
+    return normalizedName.replace(/\.[^/.]+$/, '') || 'Unknown';
   }
 
   cancelScan() {

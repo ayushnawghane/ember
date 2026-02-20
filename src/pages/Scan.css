@@ -113,6 +113,18 @@
   line-height: 1.5;
 }
 
+.scan-text .scan-directories {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0 0 20px 0;
+}
+
+.scan-text .scan-inline-error {
+  color: #fb7185;
+  font-size: 0.9rem;
+  margin: 0 0 16px 0;
+}
+
 .start-scan-btn {
   --background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
   --border-radius: 16px;
@@ -123,6 +135,22 @@
   text-transform: none;
   letter-spacing: 0.5px;
   box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+  max-width: 280px;
+  width: 100%;
+}
+
+.choose-folder-btn {
+  --background: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.18);
+  --border-style: solid;
+  --border-width: 1px;
+  --color: #ffffff;
+  --border-radius: 16px;
+  --padding-top: 18px;
+  --padding-bottom: 18px;
+  font-weight: 600;
+  text-transform: none;
+  margin-bottom: 12px;
   max-width: 280px;
   width: 100%;
 }
