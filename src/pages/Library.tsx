@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   IonPage,
   IonContent,
@@ -10,6 +10,10 @@ import {
   IonList,
   IonItem,
   IonThumbnail,
+  IonActionSheet,
+  IonToast,
+  IonModal,
+  IonInput,
   useIonViewWillEnter
 } from '@ionic/react';
 import { 
@@ -20,7 +24,11 @@ import {
   trendingUp,
   time,
   heart,
-  settings
+  settings,
+  add,
+  checkmarkCircleOutline,
+  close,
+  swapVertical
 } from 'ionicons/icons';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
@@ -30,19 +38,45 @@ import { SongListItem, AdvancedSearch, EmptyState, MiniPlayer } from '@/componen
 import type { Song } from '@/types';
 import './Library.css';
 
+type SongSortOption =
+  | 'latest'
+  | 'oldest'
+  | 'title-asc'
+  | 'title-desc'
+  | 'artist-asc'
+  | 'album-asc';
+
 const Library: React.FC = () => {
   const routerHistory = useHistory();
-  const { songs, playlists, refreshLibrary } = useLibrary();
-  const { state: playerState, playQueue } = usePlayer();
+  const { songs, playlists, refreshLibrary, createPlaylist, addToPlaylist } = useLibrary();
+  const { state: playerState, playQueue, addMultipleToQueue } = usePlayer();
   const { profile, accentColor } = useProfile();
   const [activeTab, setActiveTab] = useState<'foryou' | 'songs' | 'playlists'>('foryou');
   const [filteredSongs, setFilteredSongs] = useState<Song[]>(songs);
   const [showSearch, setShowSearch] = useState(false);
+  const [isSelecting, setIsSelecting] = useState(false);
+  const [selectedSongIds, setSelectedSongIds] = useState<Set<string>>(new Set());
+  const [showPlaylistActionSheet, setShowPlaylistActionSheet] = useState(false);
+  const [showCreatePlaylistModal, setShowCreatePlaylistModal] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
+  const [createForSelection, setCreateForSelection] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [showToast, setShowToast] = useState(false);
+  const [sortOption, setSortOption] = useState<SongSortOption>('latest');
+  const [showSortActionSheet, setShowSortActionSheet] = useState(false);
+  const [alphaFilter, setAlphaFilter] = useState<string>('ALL');
 
   // Update filtered songs when library changes
   React.useEffect(() => {
     setFilteredSongs(songs);
   }, [songs]);
+
+  React.useEffect(() => {
+    if (activeTab !== 'songs' && isSelecting) {
+      setIsSelecting(false);
+      setSelectedSongIds(new Set());
+    }
+  }, [activeTab, isSelecting]);
 
   useIonViewWillEnter(() => {
     void refreshLibrary();
@@ -53,6 +87,201 @@ const Library: React.FC = () => {
   
   // Get featured song (first song or random)
   const featuredSong = songs[0];
+  const normalizeText = (value: string) => value.trim().toLocaleLowerCase();
+  const getSongIndexLetter = (song: Song): string => {
+    const target = song.title || song.artist || '';
+    if (!target) return '#';
+    const first = target.trim().charAt(0).toUpperCase();
+    if (first >= 'A' && first <= 'Z') {
+      return first;
+    }
+    return '#';
+  };
+
+  const sortedSongs = useMemo(() => {
+    const next = [...filteredSongs];
+    switch (sortOption) {
+      case 'latest':
+        next.sort((a, b) => b.createdAt - a.createdAt);
+        break;
+      case 'oldest':
+        next.sort((a, b) => a.createdAt - b.createdAt);
+        break;
+      case 'title-asc':
+        next.sort((a, b) => normalizeText(a.title).localeCompare(normalizeText(b.title)));
+        break;
+      case 'title-desc':
+        next.sort((a, b) => normalizeText(b.title).localeCompare(normalizeText(a.title)));
+        break;
+      case 'artist-asc':
+        next.sort((a, b) => normalizeText(a.artist).localeCompare(normalizeText(b.artist)));
+        break;
+      case 'album-asc':
+        next.sort((a, b) => normalizeText(a.album).localeCompare(normalizeText(b.album)));
+        break;
+      default:
+        break;
+    }
+    return next;
+  }, [filteredSongs, sortOption]);
+
+  const displayedSongs = useMemo(() => {
+    if (alphaFilter === 'ALL') {
+      return sortedSongs;
+    }
+    return sortedSongs.filter((song) => getSongIndexLetter(song) === alphaFilter);
+  }, [alphaFilter, sortedSongs]);
+
+  const availableIndexLetters = useMemo(() => {
+    const letters = new Set<string>();
+    sortedSongs.forEach((song) => {
+      letters.add(getSongIndexLetter(song));
+    });
+    const ordered = ['ALL', ...Array.from(letters).sort()];
+    return ordered;
+  }, [sortedSongs]);
+
+  const sortLabelMap: Record<SongSortOption, string> = {
+    latest: 'Latest Added',
+    oldest: 'Oldest Added',
+    'title-asc': 'Title A-Z',
+    'title-desc': 'Title Z-A',
+    'artist-asc': 'Artist A-Z',
+    'album-asc': 'Album A-Z'
+  };
+
+  const selectedSongs = useMemo(
+    () => songs.filter((song) => selectedSongIds.has(song.id)),
+    [selectedSongIds, songs]
+  );
+  const selectedCount = selectedSongs.length;
+
+  const clearSelection = () => {
+    setIsSelecting(false);
+    setSelectedSongIds(new Set());
+  };
+
+  const toggleSongSelection = (songId: string) => {
+    setSelectedSongIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(songId)) {
+        next.delete(songId);
+      } else {
+        next.add(songId);
+      }
+      return next;
+    });
+  };
+
+  const openCreatePlaylistModal = (forSelection: boolean) => {
+    setCreateForSelection(forSelection);
+    setNewPlaylistName('');
+    setShowCreatePlaylistModal(true);
+  };
+
+  const handleCreatePlaylist = async () => {
+    const name = newPlaylistName.trim();
+    if (!name) {
+      return;
+    }
+
+    const playlist = await createPlaylist(name);
+
+    if (createForSelection && selectedSongs.length > 0) {
+      for (const song of selectedSongs) {
+        await addToPlaylist(playlist.id, song.id);
+      }
+      setToastMessage(`Created "${name}" with ${selectedSongs.length} song(s)`);
+      clearSelection();
+    } else {
+      setToastMessage(`Playlist "${name}" created`);
+    }
+
+    setShowToast(true);
+    setShowCreatePlaylistModal(false);
+    setCreateForSelection(false);
+  };
+
+  const handleAddSelectedToQueue = () => {
+    if (selectedCount === 0) {
+      return;
+    }
+    addMultipleToQueue(selectedSongs);
+    setToastMessage(`${selectedCount} song(s) added to queue`);
+    setShowToast(true);
+    clearSelection();
+  };
+
+  const handleAddSelectedToPlaylist = async (playlistId: string) => {
+    if (selectedCount === 0) {
+      return;
+    }
+    for (const song of selectedSongs) {
+      await addToPlaylist(playlistId, song.id);
+    }
+    setToastMessage(`${selectedCount} song(s) added to playlist`);
+    setShowToast(true);
+    setShowPlaylistActionSheet(false);
+    clearSelection();
+  };
+
+  const playlistActionButtons = [
+    ...playlists.map((playlist) => ({
+      text: playlist.name,
+      handler: () => {
+        void handleAddSelectedToPlaylist(playlist.id);
+      }
+    })),
+    {
+      text: 'Create New Playlist',
+      icon: add,
+      handler: () => {
+        setShowPlaylistActionSheet(false);
+        openCreatePlaylistModal(true);
+      }
+    },
+    {
+      text: 'Cancel',
+      role: 'cancel' as const
+    }
+  ];
+
+  const sortActionButtons = [
+    {
+      text: 'Latest Added',
+      handler: () => setSortOption('latest')
+    },
+    {
+      text: 'Oldest Added',
+      handler: () => setSortOption('oldest')
+    },
+    {
+      text: 'Title A-Z',
+      handler: () => setSortOption('title-asc')
+    },
+    {
+      text: 'Title Z-A',
+      handler: () => setSortOption('title-desc')
+    },
+    {
+      text: 'Artist A-Z',
+      handler: () => setSortOption('artist-asc')
+    },
+    {
+      text: 'Album A-Z',
+      handler: () => setSortOption('album-asc')
+    },
+    {
+      text: 'Cancel',
+      role: 'cancel' as const
+    }
+  ];
+
+  React.useEffect(() => {
+    if (!availableIndexLetters.includes(alphaFilter)) {
+      setAlphaFilter('ALL');
+    }
+  }, [alphaFilter, availableIndexLetters]);
 
   return (
     <IonPage className="library-page">
@@ -232,28 +461,135 @@ const Library: React.FC = () => {
                 onAction={songs.length === 0 ? () => routerHistory.push('/scan') : undefined}
               />
             ) : (
-              <div className="songs-list">
-                {filteredSongs.map((song, index) => (
-                  <SongListItem
-                    key={song.id}
-                    song={song}
-                    index={index}
-                    songs={filteredSongs}
-                    isActive={playerState.currentSong?.id === song.id}
-                  />
-                ))}
-              </div>
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '8px',
+                    alignItems: 'center',
+                    marginBottom: '12px'
+                  }}
+                >
+                  {!isSelecting ? (
+                    <IonButton
+                      fill="clear"
+                      onClick={() => {
+                        setIsSelecting(true);
+                        setSelectedSongIds(new Set());
+                      }}
+                    >
+                      <IonIcon icon={checkmarkCircleOutline} slot="start" />
+                      Multi-select
+                    </IonButton>
+                  ) : (
+                    <>
+                      <IonLabel style={{ marginRight: 'auto' }}>
+                        {selectedCount} selected
+                      </IonLabel>
+                      <IonButton
+                        fill="clear"
+                        onClick={() => setSelectedSongIds(new Set(displayedSongs.map((song) => song.id)))}
+                      >
+                        All
+                      </IonButton>
+                      <IonButton
+                        fill="clear"
+                        disabled={selectedCount === 0}
+                        onClick={handleAddSelectedToQueue}
+                      >
+                        Queue
+                      </IonButton>
+                      <IonButton
+                        fill="clear"
+                        disabled={selectedCount === 0}
+                        onClick={() => {
+                          if (playlists.length === 0) {
+                            openCreatePlaylistModal(true);
+                            return;
+                          }
+                          setShowPlaylistActionSheet(true);
+                        }}
+                      >
+                        Playlist
+                      </IonButton>
+                      <IonButton fill="clear" onClick={clearSelection}>
+                        <IonIcon icon={close} slot="icon-only" />
+                      </IonButton>
+                    </>
+                  )}
+
+                  <IonButton fill="clear" onClick={() => setShowSortActionSheet(true)}>
+                    <IonIcon icon={swapVertical} slot="start" />
+                    {sortLabelMap[sortOption]}
+                  </IonButton>
+                </div>
+
+                <div className="songs-list-wrapper">
+                  <div className="songs-list">
+                    {displayedSongs.length === 0 ? (
+                      <EmptyState
+                        icon={musicalNote}
+                        title={`No songs for "${alphaFilter}"`}
+                        message="Pick another letter or switch to All"
+                        actionLabel="Show All"
+                        onAction={() => setAlphaFilter('ALL')}
+                      />
+                    ) : (
+                      displayedSongs.map((song, index) => (
+                        <SongListItem
+                          key={song.id}
+                          song={song}
+                          index={index}
+                          songs={displayedSongs}
+                          isActive={playerState.currentSong?.id === song.id}
+                          isSelecting={isSelecting}
+                          isSelected={selectedSongIds.has(song.id)}
+                          onToggleSelect={toggleSongSelection}
+                        />
+                      ))
+                    )}
+                  </div>
+
+                  <div className="alpha-rail">
+                    {availableIndexLetters.map((letter) => (
+                      <button
+                        key={letter}
+                        className={`alpha-btn ${alphaFilter === letter ? 'active' : ''}`}
+                        onClick={() => setAlphaFilter(letter)}
+                      >
+                        {letter === 'ALL' ? 'All' : letter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
             )}
           </div>
         )}
 
         {activeTab === 'playlists' && (
           <div className="playlists-section">
+            <div style={{ marginBottom: '14px', display: 'flex', gap: '10px', alignItems: 'center' }}>
+              <IonButton
+                onClick={() => openCreatePlaylistModal(false)}
+                style={{ '--background': accentColor.value } as any}
+              >
+                <IonIcon icon={add} slot="start" />
+                Create Playlist
+              </IonButton>
+              <IonButton fill="clear" onClick={() => routerHistory.push('/playlists')}>
+                Open Playlists
+              </IonButton>
+            </div>
+
             {playlists.length === 0 ? (
               <EmptyState
                 icon={heart}
                 title="No playlists yet"
                 message="Create your first playlist to organize your music"
+                actionLabel="Create Playlist"
+                onAction={() => openCreatePlaylistModal(false)}
               />
             ) : (
               <IonList className="playlists-list">
@@ -262,7 +598,7 @@ const Library: React.FC = () => {
                     key={playlist.id}
                     className="playlist-item"
                     button
-                    routerLink={`/playlists/${playlist.id}`}
+                    routerLink="/playlists"
                   >
                     <IonThumbnail slot="start" className="playlist-thumbnail">
                       <div className="playlist-cover" style={{ background: accentColor.gradient }}>
@@ -283,6 +619,63 @@ const Library: React.FC = () => {
         {/* Spacer for mini player */}
         <div className="bottom-spacer" />
       </IonContent>
+
+      <IonActionSheet
+        isOpen={showPlaylistActionSheet}
+        onDidDismiss={() => setShowPlaylistActionSheet(false)}
+        header={`Add ${selectedCount} song${selectedCount === 1 ? '' : 's'} to playlist`}
+        buttons={playlistActionButtons}
+      />
+
+      <IonActionSheet
+        isOpen={showSortActionSheet}
+        onDidDismiss={() => setShowSortActionSheet(false)}
+        header="Sort Songs"
+        buttons={sortActionButtons}
+      />
+
+      <IonModal isOpen={showCreatePlaylistModal} onDidDismiss={() => setShowCreatePlaylistModal(false)}>
+        <div style={{ padding: '20px' }}>
+          <h2 style={{ marginTop: 0, marginBottom: '14px' }}>
+            {createForSelection ? 'Create Playlist and Add Selection' : 'Create Playlist'}
+          </h2>
+          <IonInput
+            value={newPlaylistName}
+            onIonChange={(event) => setNewPlaylistName(event.detail.value || '')}
+            placeholder="Playlist name"
+            maxlength={50}
+            style={{
+              marginBottom: '14px',
+              border: '1px solid rgba(255,255,255,0.2)',
+              borderRadius: '10px',
+              padding: '10px'
+            }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <IonButton fill="clear" onClick={() => setShowCreatePlaylistModal(false)}>
+              Cancel
+            </IonButton>
+            <IonButton
+              disabled={!newPlaylistName.trim()}
+              onClick={() => {
+                void handleCreatePlaylist();
+              }}
+              style={{ '--background': accentColor.value } as any}
+            >
+              Create
+            </IonButton>
+          </div>
+        </div>
+      </IonModal>
+
+      <IonToast
+        isOpen={showToast}
+        onDidDismiss={() => setShowToast(false)}
+        message={toastMessage}
+        duration={2200}
+        position="bottom"
+        color="dark"
+      />
 
       {/* Mini Player */}
       <MiniPlayer />

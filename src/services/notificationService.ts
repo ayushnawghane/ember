@@ -46,6 +46,11 @@ class NotificationService {
     // local notification capability.
     this.updateMediaSession(config);
 
+    if (!this.isInitialized) {
+      await this.initialize();
+    }
+    this.maybeRegisterActionTypes();
+
     if (!this.LocalNotifications || !this.isInitialized) return;
 
     try {
@@ -59,7 +64,7 @@ class NotificationService {
           ongoing: true,
           autoCancel: false,
           sound: undefined,
-          actionTypeId: 'media-controls',
+          actionTypeId: this.getActionTypeId(config.isPlaying),
           extra: {
             songId: config.song.id,
             isPlaying: config.isPlaying
@@ -81,10 +86,14 @@ class NotificationService {
 
   private getNotificationAttachments(coverArt?: string) {
     if (!coverArt) return undefined;
-    if (coverArt.startsWith('content://') || coverArt.startsWith('blob:')) {
+    if (coverArt.startsWith('content://') || coverArt.startsWith('blob:') || coverArt.startsWith('data:')) {
       return undefined;
     }
     return [{ id: 'album-art', url: coverArt }];
+  }
+
+  private getActionTypeId(isPlaying: boolean): string {
+    return isPlaying ? 'media-controls-playing' : 'media-controls-paused';
   }
 
   private updateMediaSession(config: MediaNotificationConfig) {
@@ -127,7 +136,10 @@ class NotificationService {
     onStop: () => void
   ) {
     this.callbacks = { onPlayPause, onNext, onPrevious, onStop };
+    this.maybeRegisterActionTypes();
+  }
 
+  private maybeRegisterActionTypes() {
     if (!this.LocalNotifications || !this.isInitialized || this.actionsRegistered) {
       return;
     }
@@ -136,7 +148,7 @@ class NotificationService {
       this.LocalNotifications.registerActionTypes({
         types: [
           {
-            id: 'media-controls',
+            id: 'media-controls-playing',
             actions: [
               {
                 id: 'previous',
@@ -146,7 +158,36 @@ class NotificationService {
               },
               {
                 id: 'play-pause',
-                title: 'Play/Pause',
+                title: 'Pause',
+                requiresAuthentication: false,
+                foreground: true
+              },
+              {
+                id: 'next',
+                title: 'Next',
+                requiresAuthentication: false,
+                foreground: true
+              },
+              {
+                id: 'stop',
+                title: 'Stop',
+                requiresAuthentication: false,
+                foreground: true
+              }
+            ]
+          },
+          {
+            id: 'media-controls-paused',
+            actions: [
+              {
+                id: 'previous',
+                title: 'Previous',
+                requiresAuthentication: false,
+                foreground: true
+              },
+              {
+                id: 'play-pause',
+                title: 'Play',
                 requiresAuthentication: false,
                 foreground: true
               },

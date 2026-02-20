@@ -302,6 +302,44 @@
   gap: 4px;
 }
 
+.songs-list-wrapper {
+  position: relative;
+  padding-right: 46px;
+}
+
+.alpha-rail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.alpha-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.alpha-btn.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: white;
+}
+
 .playlists-list {
   background: transparent;
 }
@@ -369,6 +407,14 @@
   
   .featured-image {
     height: 350px;
+  }
+
+  .songs-list-wrapper {
+    padding-right: 58px;
+  }
+
+  .alpha-rail {
+    width: 46px;
   }
 }
 

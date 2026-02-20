@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { IonIcon, IonActionSheet, IonToast } from '@ionic/react';
-import { 
-  play, 
+import {
+  play,
   playSkipForward,
   list,
   heart,
-  heartOutline
+  heartOutline,
+  checkmarkCircle,
+  ellipseOutline
 } from 'ionicons/icons';
 import type { Song } from '@/types';
 import { AlbumArt } from './AlbumArt';
@@ -18,28 +20,38 @@ interface SongListItemProps {
   songs: Song[];
   isActive?: boolean;
   showAddToPlaylist?: boolean;
+  isSelecting?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: (songId: string) => void;
 }
 
-export const SongListItem: React.FC<SongListItemProps> = ({ 
-  song, 
-  index, 
-  songs, 
-  isActive = false
+export const SongListItem: React.FC<SongListItemProps> = ({
+  song,
+  index,
+  songs,
+  isActive = false,
+  isSelecting = false,
+  isSelected = false,
+  onToggleSelect
 }) => {
   const { accentColor } = useProfile();
-  const { 
-    playQueue, 
-    addToQueue, 
-    playNext, 
-    state 
+  const {
+    playQueue,
+    addToQueue,
+    playNext,
+    state
   } = usePlayer();
-  
+
   const [showActionSheet, setShowActionSheet] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [isFavorite, setIsFavorite] = useState(false);
 
   const handleClick = () => {
+    if (isSelecting) {
+      onToggleSelect?.(song.id);
+      return;
+    }
     playQueue(songs, index);
   };
 
@@ -65,11 +77,13 @@ export const SongListItem: React.FC<SongListItemProps> = ({
   };
 
   const handleLongPress = (e: React.MouseEvent | React.TouchEvent) => {
+    if (isSelecting) {
+      return;
+    }
     e.preventDefault();
     setShowActionSheet(true);
   };
 
-  // Action sheet buttons
   const actionSheetButtons = [
     {
       text: 'Play Next',
@@ -98,7 +112,9 @@ export const SongListItem: React.FC<SongListItemProps> = ({
         onClick={handleClick}
         onContextMenu={handleLongPress}
         onTouchStart={(e) => {
-          // Long press detection for mobile
+          if (isSelecting) {
+            return;
+          }
           const timer = setTimeout(() => handleLongPress(e), 500);
           const clearTimer = () => clearTimeout(timer);
           e.currentTarget.addEventListener('touchend', clearTimer, { once: true });
@@ -109,25 +125,38 @@ export const SongListItem: React.FC<SongListItemProps> = ({
           alignItems: 'center',
           padding: '12px 16px',
           borderRadius: '12px',
-          background: isActive ? `${accentColor.value}1A` : 'transparent',
+          background: isSelecting
+            ? (isSelected ? `${accentColor.value}22` : 'rgba(255, 255, 255, 0.03)')
+            : (isActive ? `${accentColor.value}1A` : 'transparent'),
           cursor: 'pointer',
           transition: 'all 0.2s ease',
           marginBottom: '4px',
           userSelect: 'none'
         }}
         onMouseEnter={(e) => {
-          if (!isActive) {
+          if (!isActive && !isSelecting) {
             e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
           }
         }}
         onMouseLeave={(e) => {
-          if (!isActive) {
+          if (!isActive && !isSelecting) {
             e.currentTarget.style.background = 'transparent';
           }
         }}
       >
+        {isSelecting && (
+          <IonIcon
+            icon={isSelected ? checkmarkCircle : ellipseOutline}
+            style={{
+              fontSize: '1.3rem',
+              color: isSelected ? accentColor.value : 'rgba(255, 255, 255, 0.45)',
+              marginRight: '10px'
+            }}
+          />
+        )}
+
         <AlbumArt src={song.coverArt} size="small" />
-        
+
         <div style={{ flex: 1, marginLeft: '12px', overflow: 'hidden' }}>
           <div style={{
             fontSize: '0.95rem',
@@ -147,12 +176,11 @@ export const SongListItem: React.FC<SongListItemProps> = ({
             overflow: 'hidden',
             textOverflow: 'ellipsis'
           }}>
-            {song.artist} • {song.album}
+            {song.artist} - {song.album}
           </div>
         </div>
 
-        {/* Queue indicator */}
-        {state.queue.some(s => s.id === song.id) && state.currentSong?.id !== song.id && (
+        {!isSelecting && state.queue.some(s => s.id === song.id) && state.currentSong?.id !== song.id && (
           <IonIcon
             icon={list}
             style={{
@@ -169,21 +197,19 @@ export const SongListItem: React.FC<SongListItemProps> = ({
           style={{
             fontSize: '1.3rem',
             color: accentColor.value,
-            opacity: isActive ? 1 : 0,
+            opacity: isSelecting ? 0 : (isActive ? 1 : 0),
             transition: 'opacity 0.2s ease'
           }}
         />
       </div>
 
-      {/* Action Sheet */}
       <IonActionSheet
-        isOpen={showActionSheet}
+        isOpen={!isSelecting && showActionSheet}
         onDidDismiss={() => setShowActionSheet(false)}
         header={song.title}
         buttons={actionSheetButtons}
       />
 
-      {/* Toast Notification */}
       <IonToast
         isOpen={showToast}
         onDidDismiss={() => setShowToast(false)}

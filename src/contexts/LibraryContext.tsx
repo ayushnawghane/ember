@@ -10,7 +10,7 @@ interface LibraryContextType {
   refreshLibrary: () => Promise<void>;
   addSong: (song: Song) => Promise<void>;
   removeSong: (songId: string) => Promise<void>;
-  createPlaylist: (name: string) => Promise<void>;
+  createPlaylist: (name: string) => Promise<Playlist>;
   deletePlaylist: (playlistId: string) => Promise<void>;
   addToPlaylist: (playlistId: string, songId: string) => Promise<void>;
   removeFromPlaylist: (playlistId: string, songId: string) => Promise<void>;
@@ -52,7 +52,7 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
     await loadLibrary();
   };
 
-  const createPlaylist = async (name: string) => {
+  const createPlaylist = async (name: string): Promise<Playlist> => {
     const newPlaylist: Playlist = {
       id: Date.now().toString(),
       name,
@@ -62,6 +62,7 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
     };
     await storageService.addPlaylist(newPlaylist);
     await loadLibrary();
+    return newPlaylist;
   };
 
   const deletePlaylist = async (playlistId: string) => {

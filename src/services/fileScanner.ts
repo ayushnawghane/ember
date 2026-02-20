@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import type { Song, ScanProgress } from '@/types';
 import { FolderScanner } from '@/plugins/folderScanner';
+import type { FolderScannerFile } from '@/plugins/folderScanner';
 
 class FileScannerService {
   private supportedFormats = ['.mp3', '.m4a', '.flac', '.wav', '.ogg', '.aac', '.wma'];
@@ -173,7 +174,7 @@ class FileScannerService {
     onProgress?: (progress: ScanProgress) => void
   ): Promise<Song[]> {
     this.scanCancelled = false;
-    const allFiles: string[] = [];
+    const allFiles: FolderScannerFile[] = [];
     const normalizedDirectories = directories
       .map((dir) => dir.trim())
       .filter((dir) => dir.length > 0);
@@ -195,11 +196,11 @@ class FileScannerService {
             if (!candidatePath) {
               continue;
             }
-            allFiles.push(candidatePath);
+            allFiles.push(file);
             onProgress?.({
               current: allFiles.length,
               total: -1,
-              currentFile: file.name || candidatePath,
+              currentFile: file.name || file.title || candidatePath,
               status: 'scanning'
             });
           }
@@ -221,19 +222,20 @@ class FileScannerService {
       for (let i = 0; i < allFiles.length; i++) {
         if (this.scanCancelled) break;
 
-        const filePath = allFiles[i];
+        const file = allFiles[i];
+        const filePath = file.uri || file.path;
+        if (!filePath) {
+          continue;
+        }
         onProgress?.({
           current: i + 1,
           total: allFiles.length,
-          currentFile: filePath,
+          currentFile: file.name || file.title || filePath,
           status: 'parsing'
         });
 
         try {
-          const song = await this.extractMetadata(filePath);
-          if (song) {
-            songs.push(song);
-          }
+          songs.push(this.mapAndroidFileToSong(file, filePath));
         } catch (error) {
           console.error(`Error parsing ${filePath}:`, error);
         }
@@ -256,6 +258,37 @@ class FileScannerService {
       });
       throw error;
     }
+  }
+
+  private normalizeMetadataText(value?: string): string | null {
+    if (!value) {
+      return null;
+    }
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+
+  private mapAndroidFileToSong(file: FolderScannerFile, fallbackPath: string): Song {
+    const pathForId = fallbackPath;
+    const fallbackNameSource = this.normalizeMetadataText(file.name) || fallbackPath;
+    const title = this.normalizeMetadataText(file.title) || this.getFileName(fallbackNameSource);
+    const artist = this.normalizeMetadataText(file.artist) || 'Unknown Artist';
+    const album = this.normalizeMetadataText(file.album) || 'Unknown Album';
+    const duration = typeof file.duration === 'number' && Number.isFinite(file.duration)
+      ? Math.max(0, file.duration)
+      : 0;
+    const coverArt = this.normalizeMetadataText(file.coverArt) || undefined;
+
+    return {
+      id: this.generateId(pathForId),
+      title,
+      artist,
+      album,
+      duration,
+      path: fallbackPath,
+      coverArt,
+      createdAt: Date.now()
+    };
   }
 
   private async scanDirectory(

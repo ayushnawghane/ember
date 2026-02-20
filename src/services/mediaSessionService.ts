@@ -83,14 +83,17 @@ class MediaSessionService {
   updateMetadata(song: Song) {
     if (!this.mediaSession) return;
 
-    const artwork = song.coverArt 
+    const artworkType = song.coverArt?.startsWith('data:image/')
+      ? song.coverArt.slice(5, song.coverArt.indexOf(';'))
+      : undefined;
+    const artwork = song.coverArt
       ? [
-          { src: song.coverArt, sizes: '96x96', type: 'image/png' },
-          { src: song.coverArt, sizes: '128x128', type: 'image/png' },
-          { src: song.coverArt, sizes: '192x192', type: 'image/png' },
-          { src: song.coverArt, sizes: '256x256', type: 'image/png' },
-          { src: song.coverArt, sizes: '384x384', type: 'image/png' },
-          { src: song.coverArt, sizes: '512x512', type: 'image/png' }
+          { src: song.coverArt, sizes: '96x96', type: artworkType },
+          { src: song.coverArt, sizes: '128x128', type: artworkType },
+          { src: song.coverArt, sizes: '192x192', type: artworkType },
+          { src: song.coverArt, sizes: '256x256', type: artworkType },
+          { src: song.coverArt, sizes: '384x384', type: artworkType },
+          { src: song.coverArt, sizes: '512x512', type: artworkType }
         ]
       : [];
 
