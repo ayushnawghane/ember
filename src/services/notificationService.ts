@@ -10,6 +10,7 @@ interface MediaNotificationConfig {
 class NotificationService {
   private notificationId = 1;
   private isInitialized = false;
+  private actionsRegistered = false;
   private callbacks: {
     onPlayPause?: () => void;
     onNext?: () => void;
@@ -19,7 +20,6 @@ class NotificationService {
   private LocalNotifications: any = null;
 
   async initialize() {
-    // Try to dynamically import the module
     try {
       const module = await import('@capacitor/local-notifications');
       this.LocalNotifications = module.LocalNotifications;
@@ -42,20 +42,19 @@ class NotificationService {
   }
 
   async showMediaNotification(config: MediaNotificationConfig) {
-    if (!this.LocalNotifications || !this.isInitialized) {
-      // Use Media Session API as fallback
-      this.updateMediaSession(config);
-      return;
-    }
+    // Keep lock-screen / control center metadata in sync regardless of
+    // local notification capability.
+    this.updateMediaSession(config);
+
+    if (!this.LocalNotifications || !this.isInitialized) return;
 
     try {
       await this.LocalNotifications.schedule({
         notifications: [{
           id: this.notificationId,
           title: config.song.title,
-          body: `${config.song.artist} • ${config.song.album}`,
+          body: this.buildNotificationBody(config.song),
           largeBody: `${config.song.artist}\n${config.song.album}`,
-          smallIcon: 'ic_stat_icon',
           iconColor: '#8B5CF6',
           ongoing: true,
           autoCancel: false,
@@ -66,20 +65,29 @@ class NotificationService {
             isPlaying: config.isPlaying
           },
           schedule: { at: new Date() },
-          attachments: config.song.coverArt ? [
-            { id: 'album-art', url: config.song.coverArt }
-          ] : undefined
+          attachments: this.getNotificationAttachments(config.song.coverArt)
         }]
       });
     } catch (error) {
       console.error('Failed to show notification:', error);
-      // Fallback to Media Session
-      this.updateMediaSession(config);
     }
   }
 
+  private buildNotificationBody(song: Song): string {
+    const artist = song.artist || 'Unknown Artist';
+    const album = song.album || 'Unknown Album';
+    return `${artist} - ${album}`;
+  }
+
+  private getNotificationAttachments(coverArt?: string) {
+    if (!coverArt) return undefined;
+    if (coverArt.startsWith('content://') || coverArt.startsWith('blob:')) {
+      return undefined;
+    }
+    return [{ id: 'album-art', url: coverArt }];
+  }
+
   private updateMediaSession(config: MediaNotificationConfig) {
-    // Fallback to Media Session API for browsers
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -87,13 +95,13 @@ class NotificationService {
           artist: config.song.artist,
           album: config.song.album,
           artwork: config.song.coverArt ? [
-            { src: config.song.coverArt, sizes: '512x512', type: 'image/png' }
+            { src: config.song.coverArt, sizes: '512x512' }
           ] : []
         });
 
         navigator.mediaSession.playbackState = config.isPlaying ? 'playing' : 'paused';
       } catch (e) {
-        // Media Session API might not be supported
+        // Media Session API might not be supported by this webview/browser build.
       }
     }
   }
@@ -120,19 +128,7 @@ class NotificationService {
   ) {
     this.callbacks = { onPlayPause, onNext, onPrevious, onStop };
 
-    if (!this.LocalNotifications) {
-      // Setup Media Session API actions as fallback
-      if ('mediaSession' in navigator) {
-        try {
-          navigator.mediaSession.setActionHandler('play', onPlayPause);
-          navigator.mediaSession.setActionHandler('pause', onPlayPause);
-          navigator.mediaSession.setActionHandler('nexttrack', onNext);
-          navigator.mediaSession.setActionHandler('previoustrack', onPrevious);
-          navigator.mediaSession.setActionHandler('stop', onStop);
-        } catch (e) {
-          // Some actions might not be supported
-        }
-      }
+    if (!this.LocalNotifications || !this.isInitialized || this.actionsRegistered) {
       return;
     }
 
@@ -171,9 +167,10 @@ class NotificationService {
         ]
       });
 
+      this.actionsRegistered = true;
       this.LocalNotifications.addListener('localNotificationActionPerformed', (notification: { actionId: string }) => {
         const actionId = notification.actionId;
-        
+
         switch (actionId) {
           case 'play-pause':
             this.callbacks.onPlayPause?.();

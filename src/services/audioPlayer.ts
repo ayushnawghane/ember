@@ -1,4 +1,5 @@
 import type { Song, PlayerState } from '@/types';
+import { Capacitor } from '@capacitor/core';
 import { mediaSessionService } from './mediaSessionService';
 import { notificationService } from './notificationService';
 
@@ -19,6 +20,7 @@ class AudioPlayerService {
   };
   private listeners: Set<(state: PlayerState) => void> = new Set();
   private maxHistorySize = 100;
+  private lastPlaybackSecond = -1;
 
   constructor() {
     this.initializeAudio();
@@ -43,26 +45,48 @@ class AudioPlayerService {
       }
     });
 
-    // Initialize notification controls
-    notificationService.setupNotificationActions(
-      () => this.togglePlay(),
-      () => this.next(),
-      () => this.previous(),
-      () => this.pause()
-    );
+    // Initialize notification controls after plugin permissions are resolved.
+    void notificationService.initialize().finally(() => {
+      notificationService.setupNotificationActions(
+        () => this.togglePlay(),
+        () => this.next(),
+        () => this.previous(),
+        () => this.pause()
+      );
+    });
   }
 
   private initializeAudio() {
     this.audio = new Audio();
     this.audio.volume = this.state.volume;
+    this.audio.preload = 'metadata';
+    this.audio.setAttribute('playsinline', 'true');
 
     this.audio.addEventListener('timeupdate', () => {
       this.state.currentTime = this.audio?.currentTime || 0;
+      const currentSecond = Math.floor(this.state.currentTime);
+      if (currentSecond !== this.lastPlaybackSecond) {
+        this.lastPlaybackSecond = currentSecond;
+        mediaSessionService.updatePlaybackState(this.state);
+      }
       this.notifyListeners();
     });
 
     this.audio.addEventListener('loadedmetadata', () => {
       this.state.duration = this.audio?.duration || 0;
+      this.updateMediaControls();
+      this.notifyListeners();
+    });
+
+    this.audio.addEventListener('play', () => {
+      this.state.isPlaying = true;
+      this.updateMediaControls();
+      this.notifyListeners();
+    });
+
+    this.audio.addEventListener('pause', () => {
+      this.state.isPlaying = false;
+      this.updateMediaControls();
       this.notifyListeners();
     });
 
@@ -96,11 +120,12 @@ class AudioPlayerService {
     }
 
     this.state.currentSong = song;
-    this.audio.src = song.path;
-    this.audio.currentTime = 0;
+    this.state.currentTime = 0;
+    this.state.duration = 0;
+    this.lastPlaybackSecond = -1;
 
     try {
-      await this.audio.play();
+      await this.tryPlaySongSources(this.resolvePlayableSources(song.path));
       this.state.isPlaying = true;
       
       // Update media session and notification
@@ -114,6 +139,62 @@ class AudioPlayerService {
     }
   }
 
+  private resolvePlayableSources(path: string): string[] {
+    const normalizedPath = path.trim();
+    if (!normalizedPath) {
+      return [];
+    }
+
+    const sources = new Set<string>();
+    const addSource = (value: string | null | undefined) => {
+      if (value && value.trim().length > 0) {
+        sources.add(value.trim());
+      }
+    };
+
+    const shouldConvertNativePath = Capacitor.isNativePlatform() && (
+      normalizedPath.startsWith('/') ||
+      normalizedPath.startsWith('file://') ||
+      normalizedPath.startsWith('content://')
+    );
+
+    if (shouldConvertNativePath) {
+      try {
+        addSource(Capacitor.convertFileSrc(normalizedPath));
+      } catch (error) {
+        console.warn('Failed to convert native path for playback:', normalizedPath, error);
+      }
+    }
+
+    addSource(normalizedPath);
+    return Array.from(sources);
+  }
+
+  private async tryPlaySongSources(sources: string[]): Promise<void> {
+    if (!this.audio || sources.length === 0) {
+      throw new Error('No playable source found for selected song.');
+    }
+
+    let lastError: unknown = null;
+
+    for (const source of sources) {
+      try {
+        this.audio.src = source;
+        this.audio.currentTime = 0;
+        this.audio.load();
+        await this.audio.play();
+        return;
+      } catch (error) {
+        lastError = error;
+        console.warn('Playback source failed:', source, error);
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error('Unable to play the selected song.');
+  }
+
   private updateMediaControls() {
     if (!this.state.currentSong) return;
 
@@ -122,7 +203,7 @@ class AudioPlayerService {
     mediaSessionService.updatePlaybackState(this.state);
 
     // Show notification with controls
-    notificationService.showMediaNotification({
+    void notificationService.showMediaNotification({
       song: this.state.currentSong,
       isPlaying: this.state.isPlaying,
       duration: this.state.duration,
@@ -163,6 +244,7 @@ class AudioPlayerService {
     if (!this.audio) return;
     this.audio.currentTime = time;
     this.state.currentTime = time;
+    mediaSessionService.updatePlaybackState(this.state);
     this.notifyListeners();
   }
 
@@ -301,6 +383,10 @@ class AudioPlayerService {
         if (this.state.repeat === 'all') {
           nextIndex = 0;
         } else {
+          this.state.isPlaying = false;
+          this.state.currentTime = this.state.duration;
+          this.updateMediaControls();
+          this.notifyListeners();
           return;
         }
       }
