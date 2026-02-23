@@ -125,12 +125,14 @@ class AudioPlayerService {
   async playSong(song: Song) {
     if (!this.audio) return;
 
+    const normalizedSong = this.normalizeSongForPlayback(song);
+
     // Add current song to history before changing
     if (this.state.currentSong) {
       this.addToHistory(this.state.currentSong);
     }
 
-    this.state.currentSong = song;
+    this.state.currentSong = normalizedSong;
     this.state.currentTime = 0;
     this.state.duration = 0;
     this.lastPlaybackSecond = -1;
@@ -138,8 +140,9 @@ class AudioPlayerService {
 
     try {
       await this.ensureAndroidPlaybackPermission();
-      await this.ensureAndroidContentAccess(song.path);
-      await this.tryPlaySongSources(this.resolvePlayableSources(song.path));
+      await this.ensureAndroidContentAccess(normalizedSong.path);
+      const playbackPath = await this.prepareAndroidPlaybackSource(normalizedSong.path);
+      await this.tryPlaySongSources(this.resolvePlayableSources(playbackPath));
       this.state.isPlaying = true;
       
       // Update media session and notification
@@ -153,23 +156,92 @@ class AudioPlayerService {
     }
   }
 
+  private normalizeSongForPlayback(song: Song): Song {
+    const normalizedPath = this.normalizeAndroidPathForPlayback(song.path);
+    if (normalizedPath === song.path) {
+      return song;
+    }
+    return {
+      ...song,
+      path: normalizedPath
+    };
+  }
+
+  private normalizeAndroidPathForPlayback(path: string): string {
+    const normalizedPath = path.trim();
+    if (!normalizedPath || !Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
+      return normalizedPath;
+    }
+
+    const contentUriFromLocalhost = this.extractContentUriFromCapacitorLocalUrl(normalizedPath);
+    const normalizedContentUri = contentUriFromLocalhost || (normalizedPath.startsWith('content://')
+      ? normalizedPath
+      : null);
+
+    if (normalizedContentUri) {
+      return normalizedContentUri;
+    }
+
+    const absolutePathFromFileUrl = this.extractAbsolutePathFromCapacitorFileUrl(normalizedPath);
+    if (absolutePathFromFileUrl) {
+      return absolutePathFromFileUrl;
+    }
+
+    return normalizedPath;
+  }
+
+  private extractContentUriFromCapacitorLocalUrl(path: string): string | null {
+    const marker = '/_capacitor_content_/';
+    const markerIndex = path.indexOf(marker);
+    if (markerIndex === -1) {
+      return null;
+    }
+
+    const encodedPath = path.slice(markerIndex + marker.length).replace(/^\/+/, '');
+    if (!encodedPath) {
+      return null;
+    }
+
+    return `content://${this.safeDecodeUriValue(encodedPath)}`;
+  }
+
+  private extractAbsolutePathFromCapacitorFileUrl(path: string): string | null {
+    const marker = '/_capacitor_file_/';
+    const markerIndex = path.indexOf(marker);
+    if (markerIndex === -1) {
+      return null;
+    }
+
+    const encodedPath = path.slice(markerIndex + marker.length).replace(/^\/+/, '');
+    if (!encodedPath) {
+      return null;
+    }
+
+    const decodedPath = this.safeDecodeUriValue(encodedPath);
+    return decodedPath.startsWith('/') ? decodedPath : `/${decodedPath}`;
+  }
+
   private async ensureAndroidContentAccess(path: string): Promise<void> {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
       return;
     }
 
     const normalizedPath = path.trim();
-    if (!normalizedPath.startsWith('content://')) {
+    const contentUri = normalizedPath.startsWith('content://')
+      ? normalizedPath
+      : this.extractContentUriFromCapacitorLocalUrl(normalizedPath);
+
+    if (!contentUri) {
       return;
     }
 
     try {
-      const result = await FolderScanner.persistDirectoryAccess({ directoryUri: normalizedPath });
+      const result = await FolderScanner.persistDirectoryAccess({ directoryUri: contentUri });
       if (!result.granted) {
-        console.warn('Could not persist Android URI access for playback:', normalizedPath);
+        console.warn('Could not persist Android URI access for playback:', contentUri);
       }
     } catch (error) {
-      console.warn('Failed to persist Android URI access for playback:', normalizedPath, error);
+      console.warn('Failed to persist Android URI access for playback:', contentUri, error);
     }
   }
 
@@ -178,30 +250,50 @@ class AudioPlayerService {
       return;
     }
 
-    if (this.androidMediaPermissionGranted) {
-      return;
-    }
+    if (!this.androidMediaPermissionGranted) {
+      try {
+        const currentPermission = await Filesystem.checkPermissions();
+        if (currentPermission.publicStorage === 'granted') {
+          this.androidMediaPermissionGranted = true;
+        } else {
+          const requestedPermission = await Filesystem.requestPermissions();
+          this.androidMediaPermissionGranted = requestedPermission.publicStorage === 'granted';
+        }
 
-    try {
-      const currentPermission = await Filesystem.checkPermissions();
-      if (currentPermission.publicStorage === 'granted') {
-        this.androidMediaPermissionGranted = true;
-        return;
+        if (!this.androidMediaPermissionGranted) {
+          console.warn('Android media playback permission was not granted.');
+        }
+      } catch (error) {
+        console.warn('Failed to ensure Android playback permission:', error);
       }
-
-      const requestedPermission = await Filesystem.requestPermissions();
-      this.androidMediaPermissionGranted = requestedPermission.publicStorage === 'granted';
-
-      if (!this.androidMediaPermissionGranted) {
-        console.warn('Android media playback permission was not granted.');
-      }
-    } catch (error) {
-      console.warn('Failed to ensure Android playback permission:', error);
     }
   }
 
+  private async prepareAndroidPlaybackSource(path: string): Promise<string> {
+    const normalizedPath = this.normalizeAndroidPathForPlayback(path);
+    if (!normalizedPath) {
+      return normalizedPath;
+    }
+
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
+      return normalizedPath;
+    }
+
+    try {
+      const result = await FolderScanner.preparePlaybackSource({ source: normalizedPath });
+      const preparedSource = result.path || result.uri;
+      if (preparedSource && preparedSource.trim().length > 0) {
+        return this.normalizeAndroidPathForPlayback(preparedSource);
+      }
+    } catch (error) {
+      console.warn('Failed to prepare Android playback source:', normalizedPath, error);
+    }
+
+    return normalizedPath;
+  }
+
   private resolvePlayableSources(path: string): string[] {
-    const normalizedPath = path.trim();
+    const normalizedPath = this.normalizeAndroidPathForPlayback(path);
     if (!normalizedPath) {
       return [];
     }
@@ -231,13 +323,12 @@ class AudioPlayerService {
     };
 
     if (normalizedPath.startsWith('content://')) {
-      // SAF tree/document URIs can fail in the WebView local server.
-      // Prefer absolute media paths when we can derive one, then fall back.
+      // Prefer SAF content URIs on modern Android where direct file access may be denied.
+      addNativeSource(normalizedPath);
       const absolutePath = this.resolveAbsolutePathFromContentUri(normalizedPath);
       if (absolutePath) {
         addNativeSource(absolutePath);
       }
-      addNativeSource(normalizedPath);
       return Array.from(sources);
     }
 
@@ -366,15 +457,17 @@ class AudioPlayerService {
       return source;
     }
 
+    const normalizedSource = this.normalizeAndroidPathForPlayback(source);
+
     if (
-      source.startsWith('content://') ||
-      source.startsWith('file://') ||
-      source.startsWith('/')
+      normalizedSource.startsWith('content://') ||
+      normalizedSource.startsWith('file://') ||
+      normalizedSource.startsWith('/')
     ) {
-      return Capacitor.convertFileSrc(source);
+      return Capacitor.convertFileSrc(normalizedSource);
     }
 
-    return source;
+    return normalizedSource;
   }
 
   private releaseActiveObjectUrl() {

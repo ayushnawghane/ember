@@ -38,6 +38,36 @@ class FileScannerService {
     return normalized;
   }
 
+  private extractContentUriFromCapacitorLocalUrl(path: string): string | null {
+    const marker = '/_capacitor_content_/';
+    const markerIndex = path.indexOf(marker);
+    if (markerIndex === -1) {
+      return null;
+    }
+
+    const encodedPath = path.slice(markerIndex + marker.length).replace(/^\/+/, '');
+    if (!encodedPath) {
+      return null;
+    }
+
+    return `content://${this.safeDecodeURIComponent(encodedPath)}`;
+  }
+
+  private normalizeAndroidSongPath(path: string): string {
+    const normalizedPath = path.trim();
+    if (!normalizedPath) {
+      return normalizedPath;
+    }
+
+    const contentUri = this.extractContentUriFromCapacitorLocalUrl(normalizedPath) ||
+      (normalizedPath.startsWith('content://') ? normalizedPath : null);
+    if (contentUri) {
+      return contentUri;
+    }
+
+    return normalizedPath;
+  }
+
   private resolveSafPathToAbsolutePath(path: string): string | null {
     const normalized = this.normalizeContentLikePath(path);
     const decoded = this.safeDecodeURIComponent(normalized);
@@ -269,7 +299,9 @@ class FileScannerService {
   }
 
   private mapAndroidFileToSong(file: FolderScannerFile, fallbackPath: string): Song {
-    const pathForId = fallbackPath;
+    const preferredPath = file.uri || file.path || fallbackPath;
+    const normalizedPath = this.normalizeAndroidSongPath(preferredPath);
+    const pathForId = this.normalizeAndroidSongPath(file.uri || preferredPath);
     const fallbackNameSource = this.normalizeMetadataText(file.name) || fallbackPath;
     const title = this.normalizeMetadataText(file.title) || this.getFileName(fallbackNameSource);
     const artist = this.normalizeMetadataText(file.artist) || 'Unknown Artist';
@@ -285,7 +317,7 @@ class FileScannerService {
       artist,
       album,
       duration,
-      path: fallbackPath,
+      path: normalizedPath,
       coverArt,
       createdAt: Date.now()
     };
