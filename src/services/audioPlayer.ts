@@ -1,5 +1,7 @@
 import type { Song, PlayerState } from '@/types';
 import { Capacitor } from '@capacitor/core';
+import { Filesystem } from '@capacitor/filesystem';
+import { FolderScanner } from '@/plugins/folderScanner';
 import { mediaSessionService } from './mediaSessionService';
 import { notificationService } from './notificationService';
 
@@ -21,6 +23,9 @@ class AudioPlayerService {
   private listeners: Set<(state: PlayerState) => void> = new Set();
   private maxHistorySize = 100;
   private lastPlaybackSecond = -1;
+  private suppressNextNotificationSync = false;
+  private activeObjectUrl: string | null = null;
+  private androidMediaPermissionGranted = false;
 
   constructor() {
     this.initializeAudio();
@@ -51,6 +56,12 @@ class AudioPlayerService {
         () => this.togglePlay(),
         () => this.next(),
         () => this.previous(),
+        () => {
+          void this.stopFromNotification();
+        },
+        () => {
+          void this.play();
+        },
         () => this.pause()
       );
     });
@@ -123,8 +134,11 @@ class AudioPlayerService {
     this.state.currentTime = 0;
     this.state.duration = 0;
     this.lastPlaybackSecond = -1;
+    this.releaseActiveObjectUrl();
 
     try {
+      await this.ensureAndroidPlaybackPermission();
+      await this.ensureAndroidContentAccess(song.path);
       await this.tryPlaySongSources(this.resolvePlayableSources(song.path));
       this.state.isPlaying = true;
       
@@ -136,6 +150,53 @@ class AudioPlayerService {
       console.error('Error playing song:', error);
       this.state.isPlaying = false;
       this.notifyListeners();
+    }
+  }
+
+  private async ensureAndroidContentAccess(path: string): Promise<void> {
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
+      return;
+    }
+
+    const normalizedPath = path.trim();
+    if (!normalizedPath.startsWith('content://')) {
+      return;
+    }
+
+    try {
+      const result = await FolderScanner.persistDirectoryAccess({ directoryUri: normalizedPath });
+      if (!result.granted) {
+        console.warn('Could not persist Android URI access for playback:', normalizedPath);
+      }
+    } catch (error) {
+      console.warn('Failed to persist Android URI access for playback:', normalizedPath, error);
+    }
+  }
+
+  private async ensureAndroidPlaybackPermission(): Promise<void> {
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
+      return;
+    }
+
+    if (this.androidMediaPermissionGranted) {
+      return;
+    }
+
+    try {
+      const currentPermission = await Filesystem.checkPermissions();
+      if (currentPermission.publicStorage === 'granted') {
+        this.androidMediaPermissionGranted = true;
+        return;
+      }
+
+      const requestedPermission = await Filesystem.requestPermissions();
+      this.androidMediaPermissionGranted = requestedPermission.publicStorage === 'granted';
+
+      if (!this.androidMediaPermissionGranted) {
+        console.warn('Android media playback permission was not granted.');
+      }
+    } catch (error) {
+      console.warn('Failed to ensure Android playback permission:', error);
     }
   }
 
@@ -152,22 +213,78 @@ class AudioPlayerService {
       }
     };
 
-    const shouldConvertNativePath = Capacitor.isNativePlatform() && (
-      normalizedPath.startsWith('/') ||
-      normalizedPath.startsWith('file://') ||
-      normalizedPath.startsWith('content://')
-    );
-
-    if (shouldConvertNativePath) {
-      try {
-        addSource(Capacitor.convertFileSrc(normalizedPath));
-      } catch (error) {
-        console.warn('Failed to convert native path for playback:', normalizedPath, error);
+    const addNativeSource = (nativePath: string) => {
+      const trimmedPath = nativePath.trim();
+      if (!trimmedPath) {
+        return;
       }
+
+      if (Capacitor.isNativePlatform()) {
+        try {
+          addSource(Capacitor.convertFileSrc(trimmedPath));
+        } catch (error) {
+          console.warn('Failed to convert native path for playback:', trimmedPath, error);
+        }
+      }
+
+      addSource(trimmedPath);
+    };
+
+    if (normalizedPath.startsWith('content://')) {
+      // SAF tree/document URIs can fail in the WebView local server.
+      // Prefer absolute media paths when we can derive one, then fall back.
+      const absolutePath = this.resolveAbsolutePathFromContentUri(normalizedPath);
+      if (absolutePath) {
+        addNativeSource(absolutePath);
+      }
+      addNativeSource(normalizedPath);
+      return Array.from(sources);
+    }
+
+    if (normalizedPath.startsWith('/') || normalizedPath.startsWith('file://')) {
+      addNativeSource(normalizedPath);
+      return Array.from(sources);
     }
 
     addSource(normalizedPath);
     return Array.from(sources);
+  }
+
+  private safeDecodeUriValue(value: string): string {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+
+  private resolveAbsolutePathFromContentUri(contentUri: string): string | null {
+    if (!contentUri.startsWith('content://')) {
+      return null;
+    }
+
+    const decodedUri = this.safeDecodeUriValue(contentUri);
+    const matches = [
+      decodedUri.match(/\/document\/primary:([^?#]+)/i),
+      decodedUri.match(/\/tree\/primary:([^?#]+)/i),
+      decodedUri.match(/primary:([^?#]+)/i)
+    ];
+
+    for (const match of matches) {
+      const relativePath = match?.[1];
+      if (!relativePath) {
+        continue;
+      }
+      const normalizedRelativePath = relativePath
+        .replace(/^\/+/, '')
+        .replace(/\\/g, '/');
+      if (!normalizedRelativePath) {
+        continue;
+      }
+      return `/storage/emulated/0/${normalizedRelativePath}`.replace(/\/+/g, '/');
+    }
+
+    return null;
   }
 
   private async tryPlaySongSources(sources: string[]): Promise<void> {
@@ -187,12 +304,86 @@ class AudioPlayerService {
       } catch (error) {
         lastError = error;
         console.warn('Playback source failed:', source, error);
+
+        if (this.shouldTryBlobFallback(source)) {
+          try {
+            await this.playViaBlobUrl(source);
+            return;
+          } catch (blobError) {
+            lastError = blobError;
+            console.warn('Playback blob fallback failed:', source, blobError);
+          }
+        }
       }
     }
 
     throw lastError instanceof Error
       ? lastError
       : new Error('Unable to play the selected song.');
+  }
+
+  private shouldTryBlobFallback(source: string): boolean {
+    if (!Capacitor.isNativePlatform()) {
+      return false;
+    }
+
+    return (
+      source.startsWith('content://') ||
+      source.startsWith('file://') ||
+      source.startsWith('/') ||
+      source.includes('/_capacitor_content_/') ||
+      source.includes('/_capacitor_file_/')
+    );
+  }
+
+  private async playViaBlobUrl(source: string): Promise<void> {
+    if (!this.audio) {
+      throw new Error('Audio element not initialized.');
+    }
+
+    const fetchUrl = this.resolveFetchableNativeSource(source);
+
+    const response = await fetch(fetchUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to read audio source (${response.status}).`);
+    }
+
+    const blob = await response.blob();
+    if (blob.size === 0) {
+      throw new Error('Audio source resolved to an empty file.');
+    }
+
+    this.releaseActiveObjectUrl();
+    this.activeObjectUrl = URL.createObjectURL(blob);
+    this.audio.src = this.activeObjectUrl;
+    this.audio.currentTime = 0;
+    this.audio.load();
+    await this.audio.play();
+  }
+
+  private resolveFetchableNativeSource(source: string): string {
+    if (!Capacitor.isNativePlatform()) {
+      return source;
+    }
+
+    if (
+      source.startsWith('content://') ||
+      source.startsWith('file://') ||
+      source.startsWith('/')
+    ) {
+      return Capacitor.convertFileSrc(source);
+    }
+
+    return source;
+  }
+
+  private releaseActiveObjectUrl() {
+    if (!this.activeObjectUrl) {
+      return;
+    }
+
+    URL.revokeObjectURL(this.activeObjectUrl);
+    this.activeObjectUrl = null;
   }
 
   private updateMediaControls() {
@@ -202,6 +393,11 @@ class AudioPlayerService {
     mediaSessionService.updateMetadata(this.state.currentSong);
     mediaSessionService.updatePlaybackState(this.state);
 
+    if (this.suppressNextNotificationSync) {
+      this.suppressNextNotificationSync = false;
+      return;
+    }
+
     // Show notification with controls
     void notificationService.showMediaNotification({
       song: this.state.currentSong,
@@ -209,6 +405,22 @@ class AudioPlayerService {
       duration: this.state.duration,
       currentTime: this.state.currentTime
     });
+  }
+
+  private async stopFromNotification() {
+    if (!this.audio) return;
+
+    this.suppressNextNotificationSync = true;
+    if (!this.audio.paused) {
+      this.audio.pause();
+    } else {
+      this.state.isPlaying = false;
+      mediaSessionService.updatePlaybackState(this.state);
+      this.notifyListeners();
+      this.suppressNextNotificationSync = false;
+    }
+
+    await notificationService.hideMediaNotification();
   }
 
   async play() {

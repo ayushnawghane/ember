@@ -179,6 +179,10 @@ const Library: React.FC = () => {
     setShowCreatePlaylistModal(true);
   };
 
+  const handlePlaylistNameInput = (value?: string | null) => {
+    setNewPlaylistName(value || '');
+  };
+
   const handleCreatePlaylist = async () => {
     const name = newPlaylistName.trim();
     if (!name) {
@@ -593,24 +597,34 @@ const Library: React.FC = () => {
               />
             ) : (
               <IonList className="playlists-list">
-                {playlists.map(playlist => (
-                  <IonItem
-                    key={playlist.id}
-                    className="playlist-item"
-                    button
-                    routerLink="/playlists"
-                  >
-                    <IonThumbnail slot="start" className="playlist-thumbnail">
-                      <div className="playlist-cover" style={{ background: accentColor.gradient }}>
-                        <IonIcon icon={musicalNote} />
-                      </div>
-                    </IonThumbnail>
-                    <IonLabel>
-                      <h3 className="playlist-name">{playlist.name}</h3>
-                      <p className="playlist-count">{playlist.songs.length} songs</p>
-                    </IonLabel>
-                  </IonItem>
-                ))}
+                {playlists.map((playlist) => {
+                  const coverArt = songs.find(
+                    (song) => playlist.songs.includes(song.id) && !!song.coverArt
+                  )?.coverArt;
+
+                  return (
+                    <IonItem
+                      key={playlist.id}
+                      className="playlist-item"
+                      button
+                      routerLink="/playlists"
+                    >
+                      <IonThumbnail slot="start" className="playlist-thumbnail">
+                        {coverArt ? (
+                          <img src={coverArt} alt={playlist.name} />
+                        ) : (
+                          <div className="playlist-cover" style={{ background: accentColor.gradient }}>
+                            <IonIcon icon={musicalNote} />
+                          </div>
+                        )}
+                      </IonThumbnail>
+                      <IonLabel>
+                        <h3 className="playlist-name">{playlist.name}</h3>
+                        <p className="playlist-count">{playlist.songs.length} songs</p>
+                      </IonLabel>
+                    </IonItem>
+                  );
+                })}
               </IonList>
             )}
           </div>
@@ -641,14 +655,20 @@ const Library: React.FC = () => {
           </h2>
           <IonInput
             value={newPlaylistName}
-            onIonChange={(event) => setNewPlaylistName(event.detail.value || '')}
+            onIonInput={(event) => handlePlaylistNameInput(event.detail.value)}
             placeholder="Playlist name"
+            autofocus
             maxlength={50}
             style={{
               marginBottom: '14px',
               border: '1px solid rgba(255,255,255,0.2)',
               borderRadius: '10px',
               padding: '10px'
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && newPlaylistName.trim()) {
+                void handleCreatePlaylist();
+              }
             }}
           />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>

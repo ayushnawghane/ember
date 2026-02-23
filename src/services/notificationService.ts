@@ -1,4 +1,8 @@
 import type { Song } from '@/types';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import type { LocalNotificationsPlugin as CapacitorLocalNotificationsPlugin } from '@capacitor/local-notifications';
+import { CapacitorMusicControls, type CapacitorMusicControlsInfo } from 'capacitor-music-controls-plugin';
 
 interface MediaNotificationConfig {
   song: Song;
@@ -7,59 +11,379 @@ interface MediaNotificationConfig {
   currentTime: number;
 }
 
+interface ControlsEventPayload {
+  message?: string;
+  position?: number;
+}
+
 class NotificationService {
   private notificationId = 1;
-  private isInitialized = false;
-  private actionsRegistered = false;
+  private localNotificationsInitialized = false;
+  private localActionsRegistered = false;
+  private nativeActionsRegistered = false;
+  private nativeControlsCreated = false;
+  private nativeControlsDuration = 0;
+  private nativeControlsAvailable = Capacitor.isNativePlatform();
+  private nativeControlsEventSuppressedUntil = 0;
+  private activeSongId: string | null = null;
+  private cachedNativeCoverKey: string | null = null;
+  private cachedNativeCoverPath: string | null = null;
   private callbacks: {
     onPlayPause?: () => void;
+    onPlay?: () => void;
+    onPause?: () => void;
     onNext?: () => void;
     onPrevious?: () => void;
     onStop?: () => void;
   } = {};
-  private LocalNotifications: any = null;
+  private LocalNotifications: CapacitorLocalNotificationsPlugin | null = null;
 
   async initialize() {
-    try {
-      const module = await import('@capacitor/local-notifications');
-      this.LocalNotifications = module.LocalNotifications;
-    } catch (e) {
-      console.log('LocalNotifications not available, using Media Session API fallback');
+    if (this.nativeControlsAvailable) {
+      await this.registerNativeActionListeners();
+      return;
+    }
+    await this.initializeLocalNotifications();
+  }
+
+  async showMediaNotification(config: MediaNotificationConfig) {
+    // Keep lock-screen metadata in sync across platforms.
+    this.updateMediaSession(config);
+
+    if (this.nativeControlsAvailable) {
+      await this.showNativeMediaControls(config);
       return;
     }
 
-    if (this.isInitialized) return;
+    await this.showLocalFallbackNotification(config);
+  }
+
+  async updateMediaNotification(config: MediaNotificationConfig) {
+    await this.showMediaNotification(config);
+  }
+
+  async hideMediaNotification() {
+    if (this.nativeControlsCreated) {
+      try {
+        await CapacitorMusicControls.destroy();
+      } catch (error) {
+        console.warn('Failed to destroy native media controls:', error);
+      }
+      this.nativeControlsCreated = false;
+      this.activeSongId = null;
+      this.nativeControlsDuration = 0;
+    }
+
+    if (!this.LocalNotifications) return;
+
+    try {
+      await this.LocalNotifications.cancel({ notifications: [{ id: this.notificationId }] });
+    } catch (error) {
+      console.error('Failed to hide notification:', error);
+    }
+  }
+
+  setupNotificationActions(
+    onPlayPause: () => void,
+    onNext: () => void,
+    onPrevious: () => void,
+    onStop: () => void,
+    onPlay?: () => void,
+    onPause?: () => void
+  ) {
+    this.callbacks = { onPlayPause, onPlay, onPause, onNext, onPrevious, onStop };
+    if (this.nativeControlsAvailable) {
+      void this.registerNativeActionListeners();
+      return;
+    }
+    this.maybeRegisterLocalActionTypes();
+  }
+
+  private async showNativeMediaControls(config: MediaNotificationConfig) {
+    try {
+      if (!this.nativeActionsRegistered) {
+        await this.registerNativeActionListeners();
+      }
+
+      const duration = Math.max(0, Math.floor(config.duration));
+      const elapsed = Math.max(0, Math.min(duration || Number.MAX_SAFE_INTEGER, Math.floor(config.currentTime)));
+      const sameSong = this.nativeControlsCreated && this.activeSongId === config.song.id;
+      const requiresAndroidRecreate = sameSong &&
+        Capacitor.getPlatform() === 'android' &&
+        duration !== this.nativeControlsDuration;
+
+      if (sameSong && !requiresAndroidRecreate) {
+        this.suppressNativeControlEvents();
+        if (Capacitor.getPlatform() === 'ios') {
+          CapacitorMusicControls.updateElapsed({
+            elapsed,
+            isPlaying: config.isPlaying
+          });
+        } else {
+          CapacitorMusicControls.updateIsPlaying({
+            isPlaying: config.isPlaying
+          });
+        }
+        return;
+      }
+
+      if (requiresAndroidRecreate) {
+        try {
+          await CapacitorMusicControls.destroy();
+        } catch (error) {
+          console.warn('Failed to refresh native media controls:', error);
+        } finally {
+          this.nativeControlsCreated = false;
+        }
+      }
+
+      const resolvedCover = await this.resolveNativeCover(config.song);
+
+      const options: CapacitorMusicControlsInfo = {
+        track: config.song.title || '',
+        artist: config.song.artist || '',
+        album: config.song.album || '',
+        isPlaying: config.isPlaying,
+        dismissable: false,
+        hasPrev: true,
+        hasNext: true,
+        hasClose: true,
+        hasScrubbing: true,
+        playIcon: '',
+        pauseIcon: '',
+        prevIcon: '',
+        nextIcon: '',
+        closeIcon: '',
+        notificationIcon: '',
+        ticker: this.buildNativeTicker(config.song.title, elapsed, duration),
+        duration,
+        elapsed
+      };
+      if (resolvedCover) {
+        options.cover = resolvedCover;
+      }
+
+      this.suppressNativeControlEvents();
+      await CapacitorMusicControls.create(options);
+      this.nativeControlsCreated = true;
+      this.activeSongId = config.song.id;
+      this.nativeControlsDuration = duration;
+    } catch (error) {
+      console.warn('Native media controls unavailable, using local notification fallback:', error);
+      this.nativeControlsAvailable = false;
+      await this.showLocalFallbackNotification(config);
+    }
+  }
+
+  private buildNativeTicker(title: string, elapsed: number, duration: number): string {
+    const safeTitle = title || 'Unknown title';
+    if (duration > 0) {
+      return `Now playing "${safeTitle}" (${this.formatTime(elapsed)}/${this.formatTime(duration)})`;
+    }
+    return `Now playing "${safeTitle}"`;
+  }
+
+  private async resolveNativeCover(song: Song): Promise<string | undefined> {
+    const coverArt = song.coverArt;
+    if (!coverArt) return undefined;
+
+    const normalized = coverArt.trim();
+    if (!normalized) return undefined;
+
+    if (
+      normalized.startsWith('http://') ||
+      normalized.startsWith('https://') ||
+      normalized.startsWith('ftp://') ||
+      normalized.startsWith('file://')
+    ) {
+      return normalized;
+    }
+
+    if (normalized.startsWith('content://')) {
+      // Android notification plugin cannot decode content:// image URIs reliably.
+      return undefined;
+    }
+
+    if (normalized.startsWith('data:image/')) {
+      return await this.cacheNativeCoverDataUri(song.id, normalized);
+    }
+
+    if (normalized.startsWith('/')) {
+      return `file://${normalized}`;
+    }
+
+    return undefined;
+  }
+
+  private async cacheNativeCoverDataUri(songId: string, dataUri: string): Promise<string | undefined> {
+    const cacheKey = `${songId}:${dataUri.length}`;
+    if (this.cachedNativeCoverKey === cacheKey && this.cachedNativeCoverPath) {
+      return this.cachedNativeCoverPath;
+    }
+
+    const separator = dataUri.indexOf(',');
+    if (separator <= 0) {
+      return undefined;
+    }
+
+    const header = dataUri.slice(0, separator).toLowerCase();
+    const base64Payload = dataUri.slice(separator + 1).trim();
+    if (!base64Payload) {
+      return undefined;
+    }
+
+    const extension = this.getDataUriImageExtension(header);
+    const cachePath = `covers/${songId}.${extension}`;
+
+    try {
+      await Filesystem.writeFile({
+        path: cachePath,
+        data: base64Payload,
+        directory: Directory.Cache,
+        recursive: true
+      });
+      const uriResult = await Filesystem.getUri({
+        path: cachePath,
+        directory: Directory.Cache
+      });
+
+      const uri = uriResult.uri?.trim();
+      if (!uri) {
+        return undefined;
+      }
+
+      const fileUri = uri.startsWith('file://') ? uri : `file://${uri}`;
+      this.cachedNativeCoverKey = cacheKey;
+      this.cachedNativeCoverPath = fileUri;
+      return fileUri;
+    } catch (error) {
+      console.warn('Failed to cache artwork for native notification:', error);
+      return undefined;
+    }
+  }
+
+  private getDataUriImageExtension(header: string): string {
+    if (header.includes('image/png')) {
+      return 'png';
+    }
+    if (header.includes('image/webp')) {
+      return 'webp';
+    }
+    return 'jpg';
+  }
+
+  private async registerNativeActionListeners() {
+    if (this.nativeActionsRegistered || !this.nativeControlsAvailable) {
+      return;
+    }
+
+    try {
+      if (Capacitor.getPlatform() === 'android') {
+        document.addEventListener('controlsNotification', this.handleAndroidControlEvent);
+      } else {
+        await CapacitorMusicControls.addListener('controlsNotification', (payload: ControlsEventPayload) => {
+          this.handleControlMessage(payload.message);
+        });
+      }
+
+      this.nativeActionsRegistered = true;
+    } catch (error) {
+      console.warn('Failed to register native media action listeners:', error);
+      this.nativeControlsAvailable = false;
+    }
+  }
+
+  private handleAndroidControlEvent = (event: Event) => {
+    const controlsEvent = event as Event & ControlsEventPayload;
+    this.handleControlMessage(controlsEvent.message);
+  };
+
+  private handleControlMessage(message?: string) {
+    if (this.isSuppressedNativePlaybackEvent(message)) {
+      return;
+    }
+
+    switch (message) {
+      case 'music-controls-play':
+        this.callbacks.onPlay?.();
+        break;
+      case 'music-controls-pause':
+        this.callbacks.onPause?.();
+        break;
+      case 'music-controls-toggle-play-pause':
+        this.callbacks.onPlayPause?.();
+        break;
+      case 'music-controls-next':
+        this.callbacks.onNext?.();
+        break;
+      case 'music-controls-previous':
+        this.callbacks.onPrevious?.();
+        break;
+      case 'music-controls-stop':
+      case 'music-controls-destroy':
+        this.callbacks.onStop?.();
+        void this.hideMediaNotification();
+        break;
+      default:
+        break;
+    }
+  }
+
+  private suppressNativeControlEvents(windowMs: number = 1200) {
+    this.nativeControlsEventSuppressedUntil = Date.now() + windowMs;
+  }
+
+  private isSuppressedNativePlaybackEvent(message?: string): boolean {
+    if (!message) {
+      return false;
+    }
+
+    if (Date.now() >= this.nativeControlsEventSuppressedUntil) {
+      return false;
+    }
+
+    return (
+      message === 'music-controls-play' ||
+      message === 'music-controls-pause' ||
+      message === 'music-controls-toggle-play-pause'
+    );
+  }
+
+  private async initializeLocalNotifications() {
+    try {
+      const module = await import('@capacitor/local-notifications');
+      this.LocalNotifications = module.LocalNotifications;
+    } catch {
+      return;
+    }
+
+    if (this.localNotificationsInitialized || !this.LocalNotifications) return;
 
     try {
       const permission = await this.LocalNotifications.requestPermissions();
       if (permission.display === 'granted') {
-        this.isInitialized = true;
-        console.log('Notification service initialized');
+        this.localNotificationsInitialized = true;
       }
     } catch (error) {
-      console.warn('Failed to initialize notifications:', error);
+      console.warn('Failed to initialize local notifications:', error);
     }
   }
 
-  async showMediaNotification(config: MediaNotificationConfig) {
-    // Keep lock-screen / control center metadata in sync regardless of
-    // local notification capability.
-    this.updateMediaSession(config);
-
-    if (!this.isInitialized) {
-      await this.initialize();
+  private async showLocalFallbackNotification(config: MediaNotificationConfig) {
+    if (!this.localNotificationsInitialized) {
+      await this.initializeLocalNotifications();
     }
-    this.maybeRegisterActionTypes();
+    this.maybeRegisterLocalActionTypes();
 
-    if (!this.LocalNotifications || !this.isInitialized) return;
+    if (!this.LocalNotifications || !this.localNotificationsInitialized) return;
 
     try {
       await this.LocalNotifications.schedule({
         notifications: [{
           id: this.notificationId,
           title: config.song.title,
-          body: this.buildNotificationBody(config.song),
-          largeBody: `${config.song.artist}\n${config.song.album}`,
+          body: this.buildNotificationBody(config),
+          largeBody: this.buildNotificationLargeBody(config),
           iconColor: '#8B5CF6',
           ongoing: true,
           autoCancel: false,
@@ -74,73 +398,12 @@ class NotificationService {
         }]
       });
     } catch (error) {
-      console.error('Failed to show notification:', error);
+      console.error('Failed to show fallback notification:', error);
     }
   }
 
-  private buildNotificationBody(song: Song): string {
-    const artist = song.artist || 'Unknown Artist';
-    const album = song.album || 'Unknown Album';
-    return `${artist} - ${album}`;
-  }
-
-  private getNotificationAttachments(coverArt?: string) {
-    if (!coverArt) return undefined;
-    if (coverArt.startsWith('content://') || coverArt.startsWith('blob:') || coverArt.startsWith('data:')) {
-      return undefined;
-    }
-    return [{ id: 'album-art', url: coverArt }];
-  }
-
-  private getActionTypeId(isPlaying: boolean): string {
-    return isPlaying ? 'media-controls-playing' : 'media-controls-paused';
-  }
-
-  private updateMediaSession(config: MediaNotificationConfig) {
-    if ('mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: config.song.title,
-          artist: config.song.artist,
-          album: config.song.album,
-          artwork: config.song.coverArt ? [
-            { src: config.song.coverArt, sizes: '512x512' }
-          ] : []
-        });
-
-        navigator.mediaSession.playbackState = config.isPlaying ? 'playing' : 'paused';
-      } catch (e) {
-        // Media Session API might not be supported by this webview/browser build.
-      }
-    }
-  }
-
-  async updateMediaNotification(config: MediaNotificationConfig) {
-    await this.showMediaNotification(config);
-  }
-
-  async hideMediaNotification() {
-    if (!this.LocalNotifications) return;
-
-    try {
-      await this.LocalNotifications.cancel({ notifications: [{ id: this.notificationId }] });
-    } catch (error) {
-      console.error('Failed to hide notification:', error);
-    }
-  }
-
-  setupNotificationActions(
-    onPlayPause: () => void,
-    onNext: () => void,
-    onPrevious: () => void,
-    onStop: () => void
-  ) {
-    this.callbacks = { onPlayPause, onNext, onPrevious, onStop };
-    this.maybeRegisterActionTypes();
-  }
-
-  private maybeRegisterActionTypes() {
-    if (!this.LocalNotifications || !this.isInitialized || this.actionsRegistered) {
+  private maybeRegisterLocalActionTypes() {
+    if (!this.LocalNotifications || !this.localNotificationsInitialized || this.localActionsRegistered) {
       return;
     }
 
@@ -208,11 +471,9 @@ class NotificationService {
         ]
       });
 
-      this.actionsRegistered = true;
+      this.localActionsRegistered = true;
       this.LocalNotifications.addListener('localNotificationActionPerformed', (notification: { actionId: string }) => {
-        const actionId = notification.actionId;
-
-        switch (actionId) {
+        switch (notification.actionId) {
           case 'play-pause':
             this.callbacks.onPlayPause?.();
             break;
@@ -225,10 +486,81 @@ class NotificationService {
           case 'stop':
             this.callbacks.onStop?.();
             break;
+          default:
+            break;
         }
       });
     } catch (error) {
-      console.error('Failed to setup notification actions:', error);
+      console.error('Failed to setup local notification actions:', error);
+    }
+  }
+
+  private buildNotificationBody(config: MediaNotificationConfig): string {
+    const artist = config.song.artist || 'Unknown Artist';
+    const album = config.song.album || 'Unknown Album';
+    const durationLine = this.buildDurationLine(config);
+    if (!durationLine) {
+      return `${artist} - ${album}`;
+    }
+    return `${artist} - ${album} | ${durationLine}`;
+  }
+
+  private buildNotificationLargeBody(config: MediaNotificationConfig): string {
+    const artist = config.song.artist || 'Unknown Artist';
+    const album = config.song.album || 'Unknown Album';
+    const durationLine = this.buildDurationLine(config);
+    if (!durationLine) {
+      return `${artist}\n${album}`;
+    }
+    return `${artist}\n${album}\n${durationLine}`;
+  }
+
+  private buildDurationLine(config: MediaNotificationConfig): string | null {
+    const duration = Math.max(0, Math.floor(config.duration));
+    if (duration <= 0) {
+      return null;
+    }
+    const elapsed = Math.max(0, Math.min(duration, Math.floor(config.currentTime)));
+    return `${this.formatTime(elapsed)} / ${this.formatTime(duration)}`;
+  }
+
+  private formatTime(totalSeconds: number): string {
+    const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+    const minutes = Math.floor(safeSeconds / 60);
+    const seconds = safeSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  private getNotificationAttachments(coverArt?: string) {
+    if (!coverArt) return undefined;
+    if (coverArt.startsWith('content://') || coverArt.startsWith('blob:') || coverArt.startsWith('data:')) {
+      return undefined;
+    }
+    return [{ id: 'album-art', url: coverArt }];
+  }
+
+  private getActionTypeId(isPlaying: boolean): string {
+    return isPlaying ? 'media-controls-playing' : 'media-controls-paused';
+  }
+
+  private updateMediaSession(config: MediaNotificationConfig) {
+    if (!('mediaSession' in navigator)) {
+      return;
+    }
+
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: config.song.title,
+        artist: config.song.artist,
+        album: config.song.album,
+        artwork: config.song.coverArt ? [
+          { src: config.song.coverArt, sizes: '512x512' }
+        ] : []
+      });
+
+      navigator.mediaSession.playbackState = config.isPlaying ? 'playing' : 'paused';
+    } catch {
+      // Media Session API might not be available in this environment.
     }
   }
 }

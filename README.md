@@ -8,6 +8,7 @@ A modern, minimalist music player built with Ionic React and Capacitor. Aura fea
 - **Local Library Scanning**: Automatically discovers and indexes music files on your device
 - **Modern UI**: Glassmorphism design with dynamic backgrounds and floating controls
 - **Background Playback**: Continue listening while using other apps
+- **Persistent Media Notification Controls**: Spotify-style previous / play-pause / next / close controls from Android notification shade and lock screen controls
 - **Playlist Management**: Create and manage custom playlists
 - **Metadata Extraction**: Automatically reads song titles, artists, albums, and artwork
 - **Offline-First**: All data stored locally on your device
@@ -20,6 +21,7 @@ A modern, minimalist music player built with Ionic React and Capacitor. Aura fea
 | **JS Framework** | React 18 |
 | **Native Bridge** | Capacitor 6 |
 | **Audio Engine** | HTML5 Audio API |
+| **Native Media Controls** | capacitor-music-controls-plugin |
 | **File Access** | Capacitor Filesystem |
 | **Local Storage** | Ionic Storage |
 | **Styling** | CSS3 with Glassmorphism |
@@ -115,6 +117,7 @@ npm run lint
 ```xml
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 ```
@@ -138,6 +141,23 @@ npm run lint
 - WAV
 - OGG
 - AAC
+
+## Media Notification Controls
+
+- Install plugin dependency:
+  ```bash
+  bun add capacitor-music-controls-plugin
+  ```
+- Sync native projects after dependency changes:
+  ```bash
+  npx cap sync android
+  npx cap sync ios
+  ```
+- Controls provided in notification/lock screen:
+  - Previous
+  - Play/Pause
+  - Next
+  - Close/Stop
 
 ## Architecture
 

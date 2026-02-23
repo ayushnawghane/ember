@@ -31,33 +31,21 @@
 
 /* Album Art */
 .mini-artwork {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: 8px;
   overflow: hidden;
   flex-shrink: 0;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.mini-artwork img {
+.mini-album-art {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.mini-artwork img.playing {
-  animation: rotateArtwork 20s linear infinite;
-}
-
-@keyframes rotateArtwork {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .mini-artwork-placeholder {
@@ -95,6 +83,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.mini-time {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.68rem;
+  margin: 2px 0 0 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Controls */

@@ -19,6 +19,7 @@ import { Filesystem } from '@capacitor/filesystem';
 import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { fileScannerService } from '@/services/fileScanner';
 import { storageService } from '@/services/storage';
+import { FolderScanner } from '@/plugins/folderScanner';
 import { useLibrary } from '@/contexts/LibraryContext';
 import type { ScanProgress, Song } from '@/types';
 import './Scan.css';
@@ -77,6 +78,21 @@ const Scan: React.FC = () => {
     } catch {
       // Continue with picker/scan flow; some Android versions report storage
       // permissions differently while SAF picker access still works.
+    }
+  }, [isWeb]);
+
+  const persistPickedDirectoryAccess = useCallback(async (directoryUri: string): Promise<void> => {
+    if (isWeb || !directoryUri) {
+      return;
+    }
+
+    try {
+      const result = await FolderScanner.persistDirectoryAccess({ directoryUri });
+      if (!result.granted) {
+        console.warn('Directory access could not be persisted for:', directoryUri);
+      }
+    } catch (error) {
+      console.warn('Failed to persist directory access:', directoryUri, error);
     }
   }, [isWeb]);
 
@@ -227,6 +243,7 @@ const Scan: React.FC = () => {
         setError('No folder selected.');
         return;
       }
+      await persistPickedDirectoryAccess(result.path);
       setSelectedDirectory(result.path);
       setWebSelectedFiles([]);
     } catch (err) {
@@ -236,7 +253,7 @@ const Scan: React.FC = () => {
       }
       setError('Unable to open folder picker. Please try again.');
     }
-  }, [isWeb, requestAndroidStoragePermission]);
+  }, [isWeb, persistPickedDirectoryAccess, requestAndroidStoragePermission]);
 
   const handleStartScan = useCallback(() => {
     if (isWeb) {

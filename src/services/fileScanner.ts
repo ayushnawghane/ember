@@ -192,7 +192,7 @@ class FileScannerService {
           const result = await FolderScanner.listAudioFiles({ directoryUri: directoryInput });
           for (const file of result.files || []) {
             if (this.scanCancelled) break;
-            const candidatePath = file.uri || file.path;
+            const candidatePath = file.path || file.uri;
             if (!candidatePath) {
               continue;
             }
@@ -223,7 +223,7 @@ class FileScannerService {
         if (this.scanCancelled) break;
 
         const file = allFiles[i];
-        const filePath = file.uri || file.path;
+        const filePath = file.path || file.uri;
         if (!filePath) {
           continue;
         }

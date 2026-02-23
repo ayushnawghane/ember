@@ -4,12 +4,12 @@ import {
   play, 
   pause, 
   playSkipForward,
-  musicalNote,
   chevronUp
 } from 'ionicons/icons';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useHistory } from 'react-router';
+import { AlbumArt } from './AlbumArt';
 import './MiniPlayer.css';
 
 const MiniPlayer: React.FC = () => {
@@ -21,9 +21,19 @@ const MiniPlayer: React.FC = () => {
     return null;
   }
 
-  const progress = state.duration > 0 
-    ? (state.currentTime / state.duration) * 100 
+  const coverSource = state.currentSong.coverArt ||
+    state.queue.find((song) => song.id === state.currentSong?.id)?.coverArt;
+  const effectiveDuration = state.duration > 0 ? state.duration : state.currentSong.duration;
+  const progress = effectiveDuration > 0
+    ? (state.currentTime / effectiveDuration) * 100 
     : 0;
+
+  const formatTime = (seconds: number) => {
+    const safeSeconds = Math.max(0, Math.floor(seconds));
+    const mins = Math.floor(safeSeconds / 60);
+    const secs = safeSeconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   return (
     <div 
@@ -50,20 +60,12 @@ const MiniPlayer: React.FC = () => {
           className="mini-artwork"
           onClick={() => history.push('/now-playing')}
         >
-          {state.currentSong.coverArt ? (
-            <img 
-              src={state.currentSong.coverArt} 
-              alt={state.currentSong.title}
-              className={state.isPlaying ? 'playing' : ''}
-            />
-          ) : (
-            <div 
-              className="mini-artwork-placeholder"
-              style={{ background: accentColor.gradient }}
-            >
-              <IonIcon icon={musicalNote} />
-            </div>
-          )}
+          <AlbumArt
+            src={coverSource}
+            alt={state.currentSong.title}
+            size="small"
+            className="mini-album-art"
+          />
         </div>
 
         {/* Song Info */}
@@ -73,6 +75,11 @@ const MiniPlayer: React.FC = () => {
         >
           <h4 className="mini-title">{state.currentSong.title}</h4>
           <p className="mini-artist">{state.currentSong.artist}</p>
+          {effectiveDuration > 0 && (
+            <p className="mini-time">
+              {formatTime(state.currentTime)} / {formatTime(effectiveDuration)}
+            </p>
+          )}
         </div>
 
         {/* Controls */}
