@@ -163,6 +163,7 @@ const Settings: React.FC = () => {
           <div className="about-footer">
             <p className="app-tagline">Aura Music</p>
             <p className="app-copyright">Your personal music sanctuary</p>
+            <p className="app-developer-credit">Developed by Ayush Nawghane (Kraken)</p>
           </div>
         </div>
 

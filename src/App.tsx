@@ -15,6 +15,7 @@ import Queue from '@/pages/Queue';
 import FolderView from '@/pages/FolderView';
 import Settings from '@/pages/Settings';
 import { initializeApp } from '@/utils/capacitor';
+import { fastNavAnimation } from '@/styles/navAnimation';
 
 import '@ionic/react/css/core.css';
 import '@ionic/react/css/normalize.css';
@@ -29,7 +30,8 @@ import '@ionic/react/css/flex-utils.css';
 
 setupIonicReact({
   mode: 'ios',
-  animated: true
+  animated: true,
+  navAnimation: fastNavAnimation
 });
 
 const AppContent = () => {
