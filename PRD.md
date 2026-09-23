@@ -255,3 +255,37 @@ Right-click (desktop) / Long-press (mobile) reveals:
 - Haptic feedback on mobile for important actions
 - Smooth animations when reordering queue
 
+---
+
+## ## 10. Implementation Roadmap (Tracked — build one at a time)
+
+Status of the extended features above, plus a few new additions from a 2026 market scan of comparable local-library players (Musicolet, Auxio, Retro Music, Poweramp). Update the checkbox as each ships.
+
+### Already shipped
+- [x] **Queue Reordering** (drag-and-drop) — §6 Queue Management
+- [x] **Play Next / Add to Queue / Clear Queue** — §6 Queue Management
+- [x] **Heart/Like System + "Liked Songs" auto-filter** — §6 Favorites & Ratings System
+- [x] **Export Playlist (M3U)** — §6 Sharing Features
+- [x] **Share Now Playing** (text share via system share sheet) — §6 Sharing Features
+- [x] **Sleep Timer with fade-out** — §6 Sleep Timer. Preset durations (5/10/15/30/45/60 min), volume fades out over the last 60s instead of a hard stop, cancellable from the same picker.
+- [x] **Synced Lyrics** — §6 Experimental Features. Reads a `.lrc` file sibling to the audio file, auto-highlights and scrolls to the current line. Falls back to a plain scrollable view for untimed lyrics files.
+  - *Known limitation:* only works on native platforms with a resolvable file path. Songs scanned via Android SAF `content://` URIs (no derivable sibling path) and web-scanned files (in-memory `File` objects only) will report "No lyrics found" even if a `.lrc` exists. Embedded ID3 lyrics parsing (no `.lrc` needed) was deferred — needs either a metadata-parsing dependency or hand-written ID3v2 USLT frame parsing.
+
+### Up next (in rough build order)
+- [ ] **Equalizer + presets** — §6 Audio Enhancement Features. 5-band EQ with Flat/Bass Boost/Vocal/Rock/etc. presets, custom preset save.
+- [ ] **In-App Tag Editor** *(new)* — edit title/artist/album directly from the song's action sheet or a dedicated screen. Fixes the "Unknown Artist" gap left by the iOS/web metadata stub without leaving the app.
+- [ ] **Import Playlist (M3U)** — §6 Sharing Features. Pairs with the export already shipped; pick a `.m3u` file via FilePicker, resolve each line to a matching library song by filename.
+- [ ] **Smart Auto-Playlists: Most Played / Recently Played** — §6 Smart Recommendations. Needs a play-count counter in storage (increment on song end) plus a "Recently Played" list from existing history.
+- [ ] **Dynamic Theme from Album Art** *(new)* — extract the dominant/average color from the current song's cover art and tint the NowPlaying gradient + accent color live, on top of the existing manual accent-color picker.
+- [ ] **Waveform Seek Bar** *(new)* — replace the plain `IonRange` progress bar on NowPlaying with a waveform-style scrubber for a more premium feel.
+- [ ] **Gesture Controls on Mini Player** *(new)* — swipe left/right on the mini player to skip next/previous, swipe down to dismiss.
+- [ ] **Home Screen Widget** — §6 Widgets & Shortcuts. Mini player widget with play/pause/skip.
+- [ ] **ReplayGain / Volume Normalization** *(new)* — normalize perceived loudness across tracks so volume doesn't jump between songs.
+- [ ] **Android Auto Support** *(new)* — expose the media session to Android Auto for in-car use.
+
+### Later / lower priority
+- [ ] Library Export/Import (JSON backup) — §6 Data & Backup
+- [ ] Statistics Dashboard (total songs, listening time) — §6 Data & Backup
+- [ ] Batch metadata edit — §6 Advanced Library Management
+- [ ] Accessibility pass (TalkBack, reduce motion, large text) — §6 Accessibility Features
+

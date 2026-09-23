@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   IonPage,
   IonContent,
@@ -6,7 +6,9 @@ import {
   IonIcon,
   IonRange,
   IonText,
-  IonToast
+  IonToast,
+  IonActionSheet,
+  IonModal
 } from '@ionic/react';
 import {
   chevronDown,
@@ -19,27 +21,91 @@ import {
   repeat,
   repeatOutline,
   shuffle,
-  share
+  share,
+  moon,
+  documentTextOutline,
+  close
 } from 'ionicons/icons';
 import { useHistory } from 'react-router';
 import { Share } from '@capacitor/share';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useLibrary } from '@/contexts/LibraryContext';
+import { getLyricsForSong, type LyricLine } from '@/services/lyricsService';
 import './NowPlaying.css';
 
 const NowPlaying: React.FC = () => {
   const history = useHistory();
-  const { state, togglePlay, seek, next, previous, toggleShuffle, toggleRepeat } = usePlayer();
+  const {
+    state,
+    togglePlay,
+    seek,
+    next,
+    previous,
+    toggleShuffle,
+    toggleRepeat,
+    startSleepTimer,
+    cancelSleepTimer
+  } = usePlayer();
   const { accentColor } = useProfile();
   const { isFavorite, toggleFavorite } = useLibrary();
   const [currentTime, setCurrentTime] = useState(0);
   const [showShareToast, setShowShareToast] = useState(false);
+  const [showSleepTimerSheet, setShowSleepTimerSheet] = useState(false);
+  const [lyrics, setLyrics] = useState<LyricLine[] | null | 'loading'>('loading');
+  const [showLyricsModal, setShowLyricsModal] = useState(false);
+  const [showNoLyricsToast, setShowNoLyricsToast] = useState(false);
+  const lyricLineRefs = useRef<Array<HTMLParagraphElement | null>>([]);
   const isLiked = state.currentSong ? isFavorite(state.currentSong.id) : false;
+  const sleepTimerActive = state.sleepTimerEndAt !== null;
+  const sleepTimerRemainingLabel = (() => {
+    if (!state.sleepTimerEndAt) return null;
+    const remainingSec = Math.max(0, Math.round((state.sleepTimerEndAt - Date.now()) / 1000));
+    const mins = Math.floor(remainingSec / 60);
+    const secs = remainingSec % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  })();
 
   useEffect(() => {
     setCurrentTime(state.currentTime);
   }, [state.currentTime]);
+
+  useEffect(() => {
+    if (!state.currentSong) {
+      setLyrics(null);
+      return;
+    }
+    let cancelled = false;
+    setLyrics('loading');
+    void getLyricsForSong(state.currentSong).then((result) => {
+      if (!cancelled) {
+        setLyrics(result);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [state.currentSong]);
+
+  const isSyncedLyrics = Array.isArray(lyrics) && lyrics.length > 0 && lyrics[0].time >= 0;
+  const activeLyricIndex = isSyncedLyrics && Array.isArray(lyrics)
+    ? lyrics.reduce((activeIdx, line, idx) => (line.time <= currentTime ? idx : activeIdx), -1)
+    : -1;
+
+  useEffect(() => {
+    if (activeLyricIndex >= 0) {
+      lyricLineRefs.current[activeLyricIndex]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [activeLyricIndex]);
+
+  const handleOpenLyrics = () => {
+    if (lyrics === 'loading') return;
+    if (!lyrics) {
+      setShowNoLyricsToast(true);
+      return;
+    }
+    setShowLyricsModal(true);
+  };
 
   const formatTime = (seconds: number) => {
     if (!seconds || isNaN(seconds)) return '0:00';
@@ -110,13 +176,26 @@ const NowPlaying: React.FC = () => {
           <IonButton fill="clear" onClick={() => history.goBack()} className="header-btn">
             <IonIcon icon={chevronDown} />
           </IonButton>
-          <IonButton
-            fill="clear"
-            className="header-btn"
-            onClick={() => state.currentSong && void toggleFavorite(state.currentSong.id)}
-          >
-            <IonIcon icon={heart} style={{ color: isLiked ? accentColor.value : 'white' }} />
-          </IonButton>
+          <div className="header-right">
+            <IonButton
+              fill="clear"
+              className={`header-btn ${sleepTimerActive ? 'active' : ''}`}
+              style={{ '--accent-color': accentColor.value } as any}
+              onClick={() => setShowSleepTimerSheet(true)}
+            >
+              <IonIcon icon={moon} />
+              {sleepTimerRemainingLabel && (
+                <span className="timer-badge">{sleepTimerRemainingLabel}</span>
+              )}
+            </IonButton>
+            <IonButton
+              fill="clear"
+              className="header-btn"
+              onClick={() => state.currentSong && void toggleFavorite(state.currentSong.id)}
+            >
+              <IonIcon icon={heart} style={{ color: isLiked ? accentColor.value : 'white' }} />
+            </IonButton>
+          </div>
         </div>
 
         {/* Floating Action Buttons - Right Side */}
@@ -136,6 +215,14 @@ const NowPlaying: React.FC = () => {
             style={{ '--accent-color': accentColor.value } as any}
           >
             <IonIcon icon={state.repeat === 'one' ? repeat : repeatOutline} />
+          </IonButton>
+          <IonButton
+            fill="clear"
+            className={`floating-btn ${lyrics && lyrics !== 'loading' ? 'active' : ''}`}
+            style={{ '--accent-color': accentColor.value } as any}
+            onClick={handleOpenLyrics}
+          >
+            <IonIcon icon={documentTextOutline} />
           </IonButton>
           <IonButton fill="clear" className="floating-btn" onClick={() => void handleShare()}>
             <IonIcon icon={share} />
@@ -211,6 +298,68 @@ const NowPlaying: React.FC = () => {
         duration={2000}
         position="bottom"
         color="dark"
+      />
+
+      <IonToast
+        isOpen={showNoLyricsToast}
+        onDidDismiss={() => setShowNoLyricsToast(false)}
+        message="No lyrics found for this song"
+        duration={2000}
+        position="bottom"
+        color="dark"
+      />
+
+      <IonModal
+        isOpen={showLyricsModal}
+        onDidDismiss={() => setShowLyricsModal(false)}
+        className="lyrics-modal"
+        initialBreakpoint={0.75}
+        breakpoints={[0, 0.75, 1]}
+      >
+        <div className="lyrics-modal-content">
+          <div className="lyrics-modal-header">
+            <div>
+              <h3>{state.currentSong.title}</h3>
+              <p>{state.currentSong.artist}</p>
+            </div>
+            <IonButton fill="clear" onClick={() => setShowLyricsModal(false)}>
+              <IonIcon icon={close} />
+            </IonButton>
+          </div>
+          <div className="lyrics-modal-body">
+            {Array.isArray(lyrics) && lyrics.map((line, index) => (
+              <p
+                key={index}
+                ref={(el) => { lyricLineRefs.current[index] = el; }}
+                className={`lyrics-line ${isSyncedLyrics && index === activeLyricIndex ? 'active' : ''}`}
+              >
+                {line.text}
+              </p>
+            ))}
+          </div>
+        </div>
+      </IonModal>
+
+      <IonActionSheet
+        isOpen={showSleepTimerSheet}
+        onDidDismiss={() => setShowSleepTimerSheet(false)}
+        header="Sleep Timer"
+        subHeader={sleepTimerRemainingLabel ? `${sleepTimerRemainingLabel} remaining` : undefined}
+        buttons={[
+          ...[5, 10, 15, 30, 45, 60].map((minutes) => ({
+            text: `${minutes} minutes`,
+            handler: () => startSleepTimer(minutes)
+          })),
+          ...(sleepTimerActive ? [{
+            text: 'Turn Off Timer',
+            role: 'destructive' as const,
+            handler: () => cancelSleepTimer()
+          }] : []),
+          {
+            text: 'Cancel',
+            role: 'cancel' as const
+          }
+        ]}
       />
     </IonPage>
   );

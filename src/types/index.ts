@@ -36,6 +36,7 @@ export interface PlayerState {
   queueIndex: number;
   history: Song[]; // Recently played songs
   originalQueue: Song[]; // Keep original order for shuffle
+  sleepTimerEndAt: number | null; // Timestamp (ms) when playback should auto-pause
 }
 
 export interface ScanProgress {

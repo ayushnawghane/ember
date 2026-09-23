@@ -18,7 +18,8 @@ class AudioPlayerService {
     queue: [],
     queueIndex: 0,
     history: [],
-    originalQueue: []
+    originalQueue: [],
+    sleepTimerEndAt: null
   };
   private listeners: Set<(state: PlayerState) => void> = new Set();
   private maxHistorySize = 100;
@@ -27,6 +28,9 @@ class AudioPlayerService {
   private activeObjectUrl: string | null = null;
   private androidMediaPermissionGranted = false;
   private shuffledPlayedIndices: Set<number> = new Set();
+  private sleepTimerIntervalId: ReturnType<typeof setInterval> | null = null;
+  private sleepTimerOriginalVolume: number | null = null;
+  private static readonly SLEEP_TIMER_FADE_MS = 60000;
 
   constructor() {
     this.initializeAudio();
@@ -559,6 +563,58 @@ class AudioPlayerService {
     this.audio.volume = Math.max(0, Math.min(1, volume));
     this.state.volume = this.audio.volume;
     this.notifyListeners();
+  }
+
+  // Sleep timer: pauses playback after `minutes`, fading volume out over the final minute.
+  startSleepTimer(minutes: number) {
+    this.clearSleepTimer();
+
+    this.sleepTimerOriginalVolume = this.state.volume;
+    this.state.sleepTimerEndAt = Date.now() + minutes * 60000;
+    this.sleepTimerIntervalId = setInterval(() => this.tickSleepTimer(), 1000);
+    this.notifyListeners();
+  }
+
+  cancelSleepTimer() {
+    this.clearSleepTimer();
+    this.notifyListeners();
+  }
+
+  private tickSleepTimer() {
+    if (this.state.sleepTimerEndAt === null || !this.audio || this.sleepTimerOriginalVolume === null) {
+      return;
+    }
+
+    const remainingMs = this.state.sleepTimerEndAt - Date.now();
+
+    if (remainingMs <= 0) {
+      this.pause();
+      this.clearSleepTimer();
+      this.notifyListeners();
+      return;
+    }
+
+    if (remainingMs <= AudioPlayerService.SLEEP_TIMER_FADE_MS) {
+      const fadeProgress = remainingMs / AudioPlayerService.SLEEP_TIMER_FADE_MS;
+      const fadedVolume = Math.max(0, this.sleepTimerOriginalVolume * fadeProgress);
+      this.audio.volume = fadedVolume;
+      this.state.volume = fadedVolume;
+    }
+
+    this.notifyListeners();
+  }
+
+  private clearSleepTimer() {
+    if (this.sleepTimerIntervalId !== null) {
+      clearInterval(this.sleepTimerIntervalId);
+      this.sleepTimerIntervalId = null;
+    }
+    if (this.sleepTimerOriginalVolume !== null && this.audio) {
+      this.audio.volume = this.sleepTimerOriginalVolume;
+      this.state.volume = this.sleepTimerOriginalVolume;
+    }
+    this.sleepTimerOriginalVolume = null;
+    this.state.sleepTimerEndAt = null;
   }
 
   setQueue(queue: Song[], startIndex: number = 0) {

@@ -25,6 +25,9 @@ interface PlayerContextType {
   getHistory: () => Song[];
   clearHistory: () => void;
   playFromHistory: (index: number) => Promise<void>;
+  // Sleep timer
+  startSleepTimer: (minutes: number) => void;
+  cancelSleepTimer: () => void;
 }
 
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
@@ -41,7 +44,8 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     queue: [],
     queueIndex: 0,
     history: [],
-    originalQueue: []
+    originalQueue: [],
+    sleepTimerEndAt: null
   });
 
   useEffect(() => {
@@ -129,6 +133,15 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     await audioPlayerService.playFromHistory(index);
   };
 
+  // Sleep timer
+  const startSleepTimer = (minutes: number) => {
+    audioPlayerService.startSleepTimer(minutes);
+  };
+
+  const cancelSleepTimer = () => {
+    audioPlayerService.cancelSleepTimer();
+  };
+
   return (
     <PlayerContext.Provider value={{
       state,
@@ -152,7 +165,10 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       // History
       getHistory,
       clearHistory,
-      playFromHistory
+      playFromHistory,
+      // Sleep timer
+      startSleepTimer,
+      cancelSleepTimer
     }}>
       {children}
     </PlayerContext.Provider>
