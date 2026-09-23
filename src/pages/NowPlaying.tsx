@@ -4,7 +4,6 @@ import {
   IonContent,
   IonButton,
   IonIcon,
-  IonRange,
   IonText,
   IonToast,
   IonActionSheet,
@@ -33,8 +32,12 @@ import { useProfile } from '@/contexts/ProfileContext';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { getLyricsForSong, type LyricLine } from '@/services/lyricsService';
 import { extractDominantColor, buildAccentGradient } from '@/services/colorExtractionService';
+import { getWaveform } from '@/services/waveformService';
+import { WaveformSeekBar } from '@/components';
 import type { ColorOption } from '@/types';
 import './NowPlaying.css';
+
+const FLAT_WAVEFORM = new Array(60).fill(0.3);
 
 const NowPlaying: React.FC = () => {
   const history = useHistory();
@@ -47,7 +50,8 @@ const NowPlaying: React.FC = () => {
     toggleShuffle,
     toggleRepeat,
     startSleepTimer,
-    cancelSleepTimer
+    cancelSleepTimer,
+    getCurrentAudioSrc
   } = usePlayer();
   const { profile, accentColor } = useProfile();
   const { isFavorite, toggleFavorite } = useLibrary();
@@ -58,6 +62,7 @@ const NowPlaying: React.FC = () => {
   const [showLyricsModal, setShowLyricsModal] = useState(false);
   const [showNoLyricsToast, setShowNoLyricsToast] = useState(false);
   const [dynamicColor, setDynamicColor] = useState<string | null>(null);
+  const [waveformPeaks, setWaveformPeaks] = useState<number[]>(FLAT_WAVEFORM);
   const lyricLineRefs = useRef<Array<HTMLParagraphElement | null>>([]);
   const isLiked = state.currentSong ? isFavorite(state.currentSong.id) : false;
   const dynamicThemeEnabled = profile?.dynamicTheme !== false;
@@ -92,6 +97,32 @@ const NowPlaying: React.FC = () => {
       cancelled = true;
     };
   }, [state.currentSong, dynamicThemeEnabled]);
+
+  useEffect(() => {
+    // Clear the previous song's waveform immediately so it doesn't linger
+    // on screen while the new one loads.
+    setWaveformPeaks(FLAT_WAVEFORM);
+  }, [state.currentSong]);
+
+  useEffect(() => {
+    if (!state.currentSong || state.duration <= 0) {
+      return;
+    }
+    let cancelled = false;
+    // Wait for duration to be set (loadedmetadata) so getCurrentAudioSrc() reflects
+    // this song's resolved source, not a stale one from the previous track.
+    void getWaveform(state.currentSong.id, getCurrentAudioSrc()).then((result) => {
+      if (!cancelled) {
+        setWaveformPeaks(result.peaks);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // getCurrentAudioSrc is intentionally excluded: it's a fresh accessor every
+    // render, not captured state, and including it would re-run this on every tick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.currentSong, state.duration]);
 
   useEffect(() => {
     if (!state.currentSong) {
@@ -135,12 +166,6 @@ const NowPlaying: React.FC = () => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const handleSeek = (e: CustomEvent) => {
-    const value = e.detail.value as number;
-    seek(value);
-    setCurrentTime(value);
   };
 
   const handleShare = async () => {
@@ -266,15 +291,17 @@ const NowPlaying: React.FC = () => {
             <p className="song-artist">{state.currentSong.artist}</p>
           </div>
 
-          {/* Progress Bar */}
+          {/* Waveform Seek Bar */}
           <div className="progress-container">
-            <IonRange
-              value={currentTime}
-              min={0}
-              max={state.duration || 100}
-              onIonChange={handleSeek}
-              className="progress-bar"
-              style={{ '--bar-background-active': activeAccent.value } as any}
+            <WaveformSeekBar
+              peaks={waveformPeaks}
+              duration={state.duration}
+              currentTime={currentTime}
+              accentColor={activeAccent.value}
+              onSeek={(time) => {
+                seek(time);
+                setCurrentTime(time);
+              }}
             />
             <div className="time-display">
               <IonText className="current-time">{formatTime(currentTime)}</IonText>

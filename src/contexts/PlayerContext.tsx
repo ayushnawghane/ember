@@ -28,6 +28,7 @@ interface PlayerContextType {
   // Sleep timer
   startSleepTimer: (minutes: number) => void;
   cancelSleepTimer: () => void;
+  getCurrentAudioSrc: () => string | null;
 }
 
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
@@ -142,6 +143,10 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     audioPlayerService.cancelSleepTimer();
   };
 
+  const getCurrentAudioSrc = (): string | null => {
+    return audioPlayerService.getCurrentAudioSrc();
+  };
+
   return (
     <PlayerContext.Provider value={{
       state,
@@ -168,7 +173,8 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       playFromHistory,
       // Sleep timer
       startSleepTimer,
-      cancelSleepTimer
+      cancelSleepTimer,
+      getCurrentAudioSrc
     }}>
       {children}
     </PlayerContext.Provider>

@@ -1,0 +1,18 @@
+.waveform-seekbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  width: 100%;
+  cursor: pointer;
+  touch-action: none;
+  padding: 4px 0;
+}
+
+.waveform-bar {
+  flex: 1;
+  min-height: 3px;
+  border-radius: 2px;
+  transition: background 0.15s ease;
+  pointer-events: none;
+}

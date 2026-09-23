@@ -848,6 +848,13 @@ class AudioPlayerService {
   getState(): PlayerState {
     return { ...this.state };
   }
+
+  // The resolved, fetchable URL the <audio> element is actually using right now
+  // (post content:// / SAF / blob resolution) — useful for things like waveform decoding.
+  getCurrentAudioSrc(): string | null {
+    if (!this.audio) return null;
+    return this.audio.currentSrc || this.audio.src || null;
+  }
 }
 
 export const audioPlayerService = new AudioPlayerService();

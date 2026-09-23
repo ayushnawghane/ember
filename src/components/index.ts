@@ -9,3 +9,4 @@ export { EmptyState } from './EmptyState';
 export { AdvancedSearch } from './AdvancedSearch';
 export { BatchOperations } from './BatchOperations';
 export { default as MiniPlayer } from './MiniPlayer';
+export { WaveformSeekBar } from './WaveformSeekBar';

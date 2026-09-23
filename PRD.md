@@ -281,8 +281,9 @@ Status of the extended features above, plus a few new additions from a 2026 mark
 
 - [x] **Dynamic Theme from Album Art** *(new)* — extracts a vibrant color from the current song's cover art via an offscreen canvas (filtering out near-black/near-white/washed-out pixels for a better result than a flat average), and tints NowPlaying's buttons/progress bar with it live. Falls back to the manual accent color when there's no artwork or extraction fails (e.g. a tainted canvas from a cross-origin image). Toggle in Settings → Appearance → Dynamic Theme (on by default).
 
+- [x] **Waveform Seek Bar** *(new)* — NowPlaying's progress bar is now a 60-bar waveform scrubber. Tries to decode real amplitude peaks from the audio via Web Audio API first; if that fails (content:// source, decode error, etc.) it falls back to a deterministic pseudo-waveform seeded from the song id, so it always looks intentional and stays fully seekable either way. Drag-to-seek via pointer events, cached per song.
+
 ### Up next (in rough build order)
-- [ ] **Waveform Seek Bar** *(new)* — replace the plain `IonRange` progress bar on NowPlaying with a waveform-style scrubber for a more premium feel.
 - [ ] **Gesture Controls on Mini Player** *(new)* — swipe left/right on the mini player to skip next/previous, swipe down to dismiss.
 - [ ] **Home Screen Widget** — §6 Widgets & Shortcuts. Mini player widget with play/pause/skip.
 - [ ] **ReplayGain / Volume Normalization** *(new)* — normalize perceived loudness across tracks so volume doesn't jump between songs.

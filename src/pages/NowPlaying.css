@@ -186,15 +186,6 @@
   margin-bottom: 24px;
 }
 
-.progress-bar {
-  --bar-background: rgba(255, 255, 255, 0.2);
-  --bar-height: 4px;
-  --knob-size: 12px;
-  --knob-background: var(--bar-background-active, #F97316);
-  --knob-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-  padding: 0;
-  margin: 0;
-}
 
 .time-display {
   display: flex;
@@ -302,11 +293,6 @@
 
 .play-btn:active {
   transform: scale(0.95);
-}
-
-/* Smooth progress bar */
-.progress-bar::part(knob) {
-  transition: transform 0.1s ease;
 }
 
 /* Lyrics Modal */
