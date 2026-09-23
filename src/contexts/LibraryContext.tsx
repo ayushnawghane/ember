@@ -10,6 +10,7 @@ interface LibraryContextType {
   refreshLibrary: () => Promise<void>;
   addSong: (song: Song) => Promise<void>;
   removeSong: (songId: string) => Promise<void>;
+  updateSong: (songId: string, updates: Partial<Song>) => Promise<void>;
   createPlaylist: (name: string) => Promise<Playlist>;
   deletePlaylist: (playlistId: string) => Promise<void>;
   addToPlaylist: (playlistId: string, songId: string) => Promise<void>;
@@ -56,6 +57,11 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const removeSong = async (songId: string) => {
     await storageService.removeSong(songId);
+    await loadLibrary();
+  };
+
+  const updateSong = async (songId: string, updates: Partial<Song>) => {
+    await storageService.updateSong(songId, updates);
     await loadLibrary();
   };
 
@@ -117,6 +123,7 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
       refreshLibrary,
       addSong,
       removeSong,
+      updateSong,
       createPlaylist,
       deletePlaylist,
       addToPlaylist,

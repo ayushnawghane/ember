@@ -4,6 +4,7 @@ import { Filesystem } from '@capacitor/filesystem';
 import { FolderScanner } from '@/plugins/folderScanner';
 import { mediaSessionService } from './mediaSessionService';
 import { notificationService } from './notificationService';
+import { equalizerService } from './equalizerService';
 
 class AudioPlayerService {
   private audio: HTMLAudioElement | null = null;
@@ -77,6 +78,13 @@ class AudioPlayerService {
     this.audio.volume = this.state.volume;
     this.audio.preload = 'metadata';
     this.audio.setAttribute('playsinline', 'true');
+
+    // Note: no crossOrigin attribute here — local file/content:// sources typically
+    // don't send CORS headers, and setting it would break playback. The EQ's
+    // BiquadFilterNode chain still works fine on a "tainted" cross-origin source
+    // since it only needs to route audio through native filter nodes, not read samples.
+    equalizerService.attach(this.audio);
+    void equalizerService.init();
 
     this.audio.addEventListener('timeupdate', () => {
       this.state.currentTime = this.audio?.currentTime || 0;

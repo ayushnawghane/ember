@@ -60,6 +60,12 @@ export interface PlaybackStats {
   totalListenTime: number; // in seconds
 }
 
+export interface EqualizerSettings {
+  enabled: boolean;
+  preset: string;
+  bands: number[]; // dB gain per band, -12 to 12
+}
+
 export type ColorOption = {
   name: string;
   value: string;

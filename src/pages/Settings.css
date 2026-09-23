@@ -146,6 +146,93 @@
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
+/* Equalizer */
+.eq-preset-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 20px;
+}
+
+.eq-preset-chip {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.eq-preset-chip.active {
+  color: white;
+  border-color: transparent;
+}
+
+.eq-bands {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eq-band-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eq-band-label {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.eq-band-range {
+  flex: 1;
+  --bar-background: rgba(255, 255, 255, 0.1);
+  --bar-height: 4px;
+  --knob-size: 16px;
+  padding: 0;
+}
+
+.eq-band-value {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: 32px;
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.eq-reset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eq-reset-btn ion-icon {
+  font-size: 1rem;
+}
+
 /* Settings Items */
 .settings-item {
   --background: rgba(255, 255, 255, 0.03);

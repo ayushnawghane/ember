@@ -271,9 +271,11 @@ Status of the extended features above, plus a few new additions from a 2026 mark
 - [x] **Synced Lyrics** — §6 Experimental Features. Reads a `.lrc` file sibling to the audio file, auto-highlights and scrolls to the current line. Falls back to a plain scrollable view for untimed lyrics files.
   - *Known limitation:* only works on native platforms with a resolvable file path. Songs scanned via Android SAF `content://` URIs (no derivable sibling path) and web-scanned files (in-memory `File` objects only) will report "No lyrics found" even if a `.lrc` exists. Embedded ID3 lyrics parsing (no `.lrc` needed) was deferred — needs either a metadata-parsing dependency or hand-written ID3v2 USLT frame parsing.
 
+- [x] **Equalizer + presets** — §6 Audio Enhancement Features. 5-band EQ (60Hz/230Hz/910Hz/3.6kHz/14kHz) via Web Audio `BiquadFilterNode`s chained onto the shared `<audio>` element; Flat/Bass Boost/Vocal/Electronic/Classical/Jazz/Rock/Hip-Hop presets plus per-band manual sliders (auto-switches to "Custom"), settings persisted. Lives in Settings → Sound.
+
+- [x] **In-App Tag Editor** *(new)* — "Edit Info" on the song's long-press action sheet opens a form to fix title/artist/album, saved straight to storage. Directly patches the "Unknown Artist" gap left by the iOS/web metadata stub.
+
 ### Up next (in rough build order)
-- [ ] **Equalizer + presets** — §6 Audio Enhancement Features. 5-band EQ with Flat/Bass Boost/Vocal/Rock/etc. presets, custom preset save.
-- [ ] **In-App Tag Editor** *(new)* — edit title/artist/album directly from the song's action sheet or a dedicated screen. Fixes the "Unknown Artist" gap left by the iOS/web metadata stub without leaving the app.
 - [ ] **Import Playlist (M3U)** — §6 Sharing Features. Pairs with the export already shipped; pick a `.m3u` file via FilePicker, resolve each line to a matching library song by filename.
 - [ ] **Smart Auto-Playlists: Most Played / Recently Played** — §6 Smart Recommendations. Needs a play-count counter in storage (increment on song end) plus a "Recently Played" list from existing history.
 - [ ] **Dynamic Theme from Album Art** *(new)* — extract the dominant/average color from the current song's cover art and tint the NowPlaying gradient + accent color live, on top of the existing manual accent-color picker.

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   IonPage,
   IonContent,
@@ -10,21 +10,28 @@ import {
   IonItem,
   IonLabel,
   IonToggle,
-  IonAlert
+  IonAlert,
+  IonRange
 } from '@ionic/react';
-import { 
-  arrowBack, 
-  colorPalette, 
-  notificationsOutline, 
+import {
+  arrowBack,
+  colorPalette,
+  notificationsOutline,
   moon,
   trash,
-  informationCircle
+  informationCircle,
+  pulseOutline,
+  refreshOutline
 } from 'ionicons/icons';
 import { useHistory } from 'react-router';
 import { useProfile } from '@/contexts/ProfileContext';
 import { storageService } from '@/services/storage';
+import { equalizerService, BAND_FREQUENCIES, EQUALIZER_PRESETS } from '@/services/equalizerService';
 import { ACCENT_COLORS } from '@/types';
+import type { EqualizerSettings } from '@/types';
 import './Settings.css';
+
+const formatBandFrequency = (hz: number): string => (hz >= 1000 ? `${hz / 1000}kHz` : `${hz}Hz`);
 
 const Settings: React.FC = () => {
   const history = useHistory();
@@ -32,6 +39,12 @@ const Settings: React.FC = () => {
   const [showResetAlert, setShowResetAlert] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
   const [notifications, setNotifications] = useState(true);
+  const [equalizer, setEqualizer] = useState<EqualizerSettings>(equalizerService.getSettings());
+
+  useEffect(() => {
+    const unsubscribe = equalizerService.subscribe(setEqualizer);
+    return unsubscribe;
+  }, []);
 
   const handleColorChange = (colorValue: string) => {
     updateProfile({ accentColor: colorValue });
@@ -112,6 +125,66 @@ const Settings: React.FC = () => {
               slot="end"
             />
           </IonItem>
+        </div>
+
+        {/* Sound Section */}
+        <div className="settings-section">
+          <h3 className="section-label">Sound</h3>
+
+          <div className="color-picker-card">
+            <div className="setting-header">
+              <IonIcon icon={pulseOutline} className="setting-icon" />
+              <span className="setting-title">Equalizer</span>
+              <IonToggle
+                checked={equalizer.enabled}
+                onIonChange={(e) => void equalizerService.setEnabled(e.detail.checked)}
+                style={{ marginLeft: 'auto' }}
+              />
+            </div>
+
+            {equalizer.enabled && (
+              <>
+                <div className="eq-preset-row">
+                  {Object.keys(EQUALIZER_PRESETS).map((presetName) => (
+                    <button
+                      key={presetName}
+                      className={`eq-preset-chip ${equalizer.preset === presetName ? 'active' : ''}`}
+                      style={equalizer.preset === presetName ? { background: accentColor.gradient } : undefined}
+                      onClick={() => void equalizerService.setPreset(presetName)}
+                    >
+                      {presetName}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="eq-bands">
+                  {BAND_FREQUENCIES.map((frequency, index) => (
+                    <div className="eq-band-row" key={frequency}>
+                      <span className="eq-band-label">{formatBandFrequency(frequency)}</span>
+                      <IonRange
+                        min={-12}
+                        max={12}
+                        step={1}
+                        value={equalizer.bands[index] ?? 0}
+                        onIonChange={(e) => void equalizerService.setBandGain(index, e.detail.value as number)}
+                        style={{ '--bar-background-active': accentColor.value } as any}
+                        className="eq-band-range"
+                      />
+                      <span className="eq-band-value">{(equalizer.bands[index] ?? 0) > 0 ? '+' : ''}{equalizer.bands[index] ?? 0}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  className="eq-reset-btn"
+                  onClick={() => void equalizerService.setPreset('Flat')}
+                >
+                  <IonIcon icon={refreshOutline} />
+                  Reset to Flat
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Preferences Section */}

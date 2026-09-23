@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { IonIcon, IonActionSheet, IonToast } from '@ionic/react';
+import { IonIcon, IonActionSheet, IonToast, IonAlert } from '@ionic/react';
 import {
   play,
   playSkipForward,
@@ -7,7 +7,8 @@ import {
   heart,
   heartOutline,
   checkmarkCircle,
-  ellipseOutline
+  ellipseOutline,
+  createOutline
 } from 'ionicons/icons';
 import type { Song } from '@/types';
 import { AlbumArt } from './AlbumArt';
@@ -42,9 +43,10 @@ export const SongListItem: React.FC<SongListItemProps> = ({
     playNext,
     state
   } = usePlayer();
-  const { isFavorite: checkIsFavorite, toggleFavorite } = useLibrary();
+  const { isFavorite: checkIsFavorite, toggleFavorite, updateSong } = useLibrary();
 
   const [showActionSheet, setShowActionSheet] = useState(false);
+  const [showEditAlert, setShowEditAlert] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const isFavorite = checkIsFavorite(song.id);
@@ -78,6 +80,19 @@ export const SongListItem: React.FC<SongListItemProps> = ({
     setShowActionSheet(false);
   };
 
+  const handleSaveEdit = (data: { title?: string; artist?: string; album?: string }) => {
+    const title = data.title?.trim();
+    const artist = data.artist?.trim();
+    const album = data.album?.trim();
+    void updateSong(song.id, {
+      title: title || song.title,
+      artist: artist || 'Unknown Artist',
+      album: album || 'Unknown Album'
+    });
+    setToastMessage('Song info updated');
+    setShowToast(true);
+  };
+
   const handleLongPress = (e: React.MouseEvent | React.TouchEvent) => {
     if (isSelecting) {
       return;
@@ -101,6 +116,11 @@ export const SongListItem: React.FC<SongListItemProps> = ({
       text: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
       icon: isFavorite ? heart : heartOutline,
       handler: handleToggleFavorite
+    },
+    {
+      text: 'Edit Info',
+      icon: createOutline,
+      handler: () => setShowEditAlert(true)
     },
     {
       text: 'Cancel',
@@ -210,6 +230,21 @@ export const SongListItem: React.FC<SongListItemProps> = ({
         onDidDismiss={() => setShowActionSheet(false)}
         header={song.title}
         buttons={actionSheetButtons}
+      />
+
+      <IonAlert
+        isOpen={showEditAlert}
+        onDidDismiss={() => setShowEditAlert(false)}
+        header="Edit Song Info"
+        inputs={[
+          { name: 'title', type: 'text', value: song.title, placeholder: 'Title' },
+          { name: 'artist', type: 'text', value: song.artist, placeholder: 'Artist' },
+          { name: 'album', type: 'text', value: song.album, placeholder: 'Album' }
+        ]}
+        buttons={[
+          { text: 'Cancel', role: 'cancel' },
+          { text: 'Save', handler: handleSaveEdit }
+        ]}
       />
 
       <IonToast

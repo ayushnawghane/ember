@@ -39,11 +39,33 @@ class NotificationService {
   private LocalNotifications: CapacitorLocalNotificationsPlugin | null = null;
 
   async initialize() {
+    // Android 13+ requires the runtime POST_NOTIFICATIONS permission before ANY
+    // notification (including the native music-controls plugin's) can display.
+    // Without this, the media notification/mini-player silently never appears.
+    await this.ensureAndroidNotificationPermission();
+
     if (this.nativeControlsAvailable) {
       await this.registerNativeActionListeners();
       return;
     }
     await this.initializeLocalNotifications();
+  }
+
+  private async ensureAndroidNotificationPermission() {
+    if (Capacitor.getPlatform() !== 'android') {
+      return;
+    }
+
+    try {
+      const module = await import('@capacitor/local-notifications');
+      const LocalNotifications = module.LocalNotifications;
+      const status = await LocalNotifications.checkPermissions();
+      if (status.display !== 'granted') {
+        await LocalNotifications.requestPermissions();
+      }
+    } catch (error) {
+      console.warn('Failed to request notification permission:', error);
+    }
   }
 
   async showMediaNotification(config: MediaNotificationConfig) {
@@ -329,7 +351,10 @@ class NotificationService {
     }
   }
 
-  private suppressNativeControlEvents(windowMs: number = 1200) {
+  // Short window to swallow an immediate OS echo of our own state push, without
+  // eating a genuine second tap on the notification (a 1.2s window was too wide
+  // and made the controls feel unresponsive to quick taps).
+  private suppressNativeControlEvents(windowMs: number = 350) {
     this.nativeControlsEventSuppressedUntil = Date.now() + windowMs;
   }
 

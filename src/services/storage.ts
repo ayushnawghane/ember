@@ -1,5 +1,5 @@
 import { Storage } from '@ionic/storage';
-import type { Profile, Song, Playlist } from '@/types';
+import type { Profile, Song, Playlist, EqualizerSettings } from '@/types';
 
 class StorageService {
   private storage: Storage;
@@ -54,6 +54,15 @@ class StorageService {
     const songs = await this.getSongs();
     const filtered = songs.filter(s => s.id !== songId);
     await this.setSongs(filtered);
+  }
+
+  async updateSong(songId: string, updates: Partial<Song>): Promise<void> {
+    const songs = await this.getSongs();
+    const index = songs.findIndex(s => s.id === songId);
+    if (index !== -1) {
+      songs[index] = { ...songs[index], ...updates };
+      await this.setSongs(songs);
+    }
   }
 
   async clearSongs(): Promise<void> {
@@ -127,6 +136,16 @@ class StorageService {
   async setFavoriteSongIds(songIds: string[]): Promise<void> {
     await this.init();
     await this.storage.set('favoriteSongIds', songIds);
+  }
+
+  async getEqualizerSettings(): Promise<EqualizerSettings | null> {
+    await this.init();
+    return await this.storage.get('equalizerSettings');
+  }
+
+  async setEqualizerSettings(settings: EqualizerSettings): Promise<void> {
+    await this.init();
+    await this.storage.set('equalizerSettings', settings);
   }
 
   async getPlayerState(): Promise<any> {
