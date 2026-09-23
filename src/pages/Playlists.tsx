@@ -18,11 +18,12 @@ import {
   IonAlert,
   IonToast
 } from '@ionic/react';
-import { arrowBack, add, list, trash, play, musicalNote, shareOutline } from 'ionicons/icons';
+import { arrowBack, add, list, trash, play, musicalNote, shareOutline, downloadOutline } from 'ionicons/icons';
 import { useHistory } from 'react-router';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
@@ -43,9 +44,47 @@ const buildM3UContent = (songs: Song[]): string => {
   return lines.join('\n');
 };
 
+const parseM3ULines = (content: string): string[] => {
+  return content
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith('#'));
+};
+
+const getBaseName = (path: string): string => {
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    // Leave as-is if it isn't URI-encoded.
+  }
+  return decoded.replace(/\\/g, '/').split('/').pop()?.toLowerCase().trim() || '';
+};
+
+const matchSongForLine = (line: string, songs: Song[]): Song | undefined => {
+  const trimmedLine = line.trim();
+  if (!trimmedLine) return undefined;
+
+  const exact = songs.find((song) => song.path === trimmedLine);
+  if (exact) return exact;
+
+  const lineBaseName = getBaseName(trimmedLine);
+  if (!lineBaseName) return undefined;
+  return songs.find((song) => getBaseName(song.path) === lineBaseName);
+};
+
+const decodeBase64ToUtf8 = (base64: string): string => {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+};
+
 const Playlists: React.FC = () => {
   const history = useHistory();
-  const { playlists, createPlaylist, deletePlaylist, getPlaylistSongs } = useLibrary();
+  const { songs, playlists, createPlaylist, deletePlaylist, addToPlaylist, getPlaylistSongs } = useLibrary();
   const { playQueue } = usePlayer();
   const { accentColor } = useProfile();
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -53,6 +92,11 @@ const Playlists: React.FC = () => {
   const [selectedPlaylist, setSelectedPlaylist] = useState<Playlist | null>(null);
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [showImportNameAlert, setShowImportNameAlert] = useState(false);
+  const [pendingImportSongs, setPendingImportSongs] = useState<Song[]>([]);
+  const [pendingImportSkipped, setPendingImportSkipped] = useState(0);
+  const [pendingImportName, setPendingImportName] = useState('');
 
   const handleCreatePlaylist = async () => {
     if (newPlaylistName.trim()) {
@@ -131,6 +175,87 @@ const Playlists: React.FC = () => {
     }
   };
 
+  const handleImportPlaylist = async () => {
+    setImportMessage(null);
+
+    try {
+      const result = await FilePicker.pickFiles({ limit: 1, readData: true });
+      const file = result.files[0];
+      if (!file) return;
+
+      const lowerName = file.name.toLowerCase();
+      if (!lowerName.endsWith('.m3u') && !lowerName.endsWith('.m3u8')) {
+        setImportMessage('Please choose an M3U playlist file.');
+        return;
+      }
+
+      let content: string | null = null;
+      if (file.data) {
+        content = decodeBase64ToUtf8(file.data);
+      } else if (file.blob) {
+        content = await file.blob.text();
+      } else if (file.path) {
+        const read = await Filesystem.readFile({ path: file.path, encoding: Encoding.UTF8 });
+        content = typeof read.data === 'string' ? read.data : null;
+      }
+
+      if (!content) {
+        setImportMessage('Unable to read the selected file.');
+        return;
+      }
+
+      const lines = parseM3ULines(content);
+      if (lines.length === 0) {
+        setImportMessage('This M3U file has no songs listed.');
+        return;
+      }
+
+      const matchedSongs: Song[] = [];
+      const matchedIds = new Set<string>();
+      for (const line of lines) {
+        const match = matchSongForLine(line, songs);
+        if (match && !matchedIds.has(match.id)) {
+          matchedIds.add(match.id);
+          matchedSongs.push(match);
+        }
+      }
+
+      if (matchedSongs.length === 0) {
+        setImportMessage('None of the songs in that playlist were found in your library.');
+        return;
+      }
+
+      setPendingImportSongs(matchedSongs);
+      setPendingImportSkipped(lines.length - matchedSongs.length);
+      setPendingImportName(sanitizeFileName(file.name.replace(/\.m3u8?$/i, '')));
+      setShowImportNameAlert(true);
+    } catch (error) {
+      if (error instanceof Error && error.message.toLowerCase().includes('cancel')) {
+        return;
+      }
+      console.error('Error importing playlist:', error);
+      setImportMessage('Unable to import playlist. Please try again.');
+    }
+  };
+
+  const handleConfirmImport = (data: { name?: string }) => {
+    const name = data.name?.trim() || pendingImportName || 'Imported Playlist';
+    const importedSongs = pendingImportSongs;
+    const skipped = pendingImportSkipped;
+
+    void (async () => {
+      const playlist = await createPlaylist(name);
+      for (const song of importedSongs) {
+        await addToPlaylist(playlist.id, song.id);
+      }
+      const skippedNote = skipped > 0 ? ` (${skipped} not found)` : '';
+      setImportMessage(`Imported ${importedSongs.length} song(s) into "${name}"${skippedNote}`);
+    })();
+
+    setPendingImportSongs([]);
+    setPendingImportSkipped(0);
+  };
+
   return (
     <IonPage className="playlists-page">
       <IonHeader className="playlists-header">
@@ -139,6 +264,9 @@ const Playlists: React.FC = () => {
             <IonIcon icon={arrowBack} className="back-icon" />
           </IonButton>
           <IonTitle className="header-title">Playlists</IonTitle>
+          <IonButton slot="end" fill="clear" onClick={() => void handleImportPlaylist()}>
+            <IonIcon icon={downloadOutline} className="back-icon" />
+          </IonButton>
         </IonToolbar>
       </IonHeader>
 
@@ -331,6 +459,33 @@ const Playlists: React.FC = () => {
           duration={2500}
           position="bottom"
           color="danger"
+        />
+
+        <IonAlert
+          isOpen={showImportNameAlert}
+          onDidDismiss={() => setShowImportNameAlert(false)}
+          header="Name Imported Playlist"
+          message={
+            pendingImportSkipped > 0
+              ? `${pendingImportSongs.length} song(s) matched your library (${pendingImportSkipped} not found).`
+              : `${pendingImportSongs.length} song(s) matched your library.`
+          }
+          inputs={[
+            { name: 'name', type: 'text', value: pendingImportName, placeholder: 'Playlist name' }
+          ]}
+          buttons={[
+            { text: 'Cancel', role: 'cancel' },
+            { text: 'Import', handler: handleConfirmImport }
+          ]}
+        />
+
+        <IonToast
+          isOpen={!!importMessage}
+          onDidDismiss={() => setImportMessage(null)}
+          message={importMessage || ''}
+          duration={2800}
+          position="bottom"
+          color="dark"
         />
       </IonContent>
     </IonPage>

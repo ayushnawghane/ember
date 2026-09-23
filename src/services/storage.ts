@@ -138,6 +138,18 @@ class StorageService {
     await this.storage.set('favoriteSongIds', songIds);
   }
 
+  async getPlayCounts(): Promise<Record<string, number>> {
+    await this.init();
+    const counts = await this.storage.get('playCounts');
+    return counts || {};
+  }
+
+  async incrementPlayCount(songId: string): Promise<void> {
+    const counts = await this.getPlayCounts();
+    counts[songId] = (counts[songId] || 0) + 1;
+    await this.storage.set('playCounts', counts);
+  }
+
   async getEqualizerSettings(): Promise<EqualizerSettings | null> {
     await this.init();
     return await this.storage.get('equalizerSettings');

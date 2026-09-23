@@ -21,7 +21,8 @@ import {
   trash,
   informationCircle,
   pulseOutline,
-  refreshOutline
+  refreshOutline,
+  colorWandOutline
 } from 'ionicons/icons';
 import { useHistory } from 'react-router';
 import { useProfile } from '@/contexts/ProfileContext';
@@ -46,8 +47,14 @@ const Settings: React.FC = () => {
     return unsubscribe;
   }, []);
 
+  const dynamicThemeEnabled = profile?.dynamicTheme !== false;
+
   const handleColorChange = (colorValue: string) => {
     updateProfile({ accentColor: colorValue });
+  };
+
+  const handleDynamicThemeChange = (enabled: boolean) => {
+    updateProfile({ dynamicTheme: enabled });
   };
 
   const handleReset = async () => {
@@ -119,9 +126,23 @@ const Settings: React.FC = () => {
               <h3>Dark Mode</h3>
               <p>Use dark theme throughout the app</p>
             </IonLabel>
-            <IonToggle 
-              checked={darkMode} 
+            <IonToggle
+              checked={darkMode}
               onIonChange={e => setDarkMode(e.detail.checked)}
+              slot="end"
+            />
+          </IonItem>
+
+          {/* Dynamic Theme Toggle */}
+          <IonItem className="settings-item">
+            <IonIcon icon={colorWandOutline} slot="start" className="item-icon" />
+            <IonLabel>
+              <h3>Dynamic Theme</h3>
+              <p>Tint Now Playing with colors from album art</p>
+            </IonLabel>
+            <IonToggle
+              checked={dynamicThemeEnabled}
+              onIonChange={e => handleDynamicThemeChange(e.detail.checked)}
               slot="end"
             />
           </IonItem>

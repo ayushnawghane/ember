@@ -275,10 +275,13 @@ Status of the extended features above, plus a few new additions from a 2026 mark
 
 - [x] **In-App Tag Editor** *(new)* — "Edit Info" on the song's long-press action sheet opens a form to fix title/artist/album, saved straight to storage. Directly patches the "Unknown Artist" gap left by the iOS/web metadata stub.
 
+- [x] **Import Playlist (M3U)** — §6 Sharing Features. Download icon in the Playlists header picks a `.m3u`/`.m3u8` file, matches each line to a library song (exact path first, filename fallback), then prompts for a playlist name and reports how many songs matched vs. were skipped.
+
+- [x] **Smart Auto-Playlists: Most Played / Recently Played** — §6 Smart Recommendations. Play count increments in storage on natural song end (not on skip); "Most Played" and "Recently Played" now show as sections on the Library home tab, sorted/sourced from that counter and the existing play history respectively.
+
+- [x] **Dynamic Theme from Album Art** *(new)* — extracts a vibrant color from the current song's cover art via an offscreen canvas (filtering out near-black/near-white/washed-out pixels for a better result than a flat average), and tints NowPlaying's buttons/progress bar with it live. Falls back to the manual accent color when there's no artwork or extraction fails (e.g. a tainted canvas from a cross-origin image). Toggle in Settings → Appearance → Dynamic Theme (on by default).
+
 ### Up next (in rough build order)
-- [ ] **Import Playlist (M3U)** — §6 Sharing Features. Pairs with the export already shipped; pick a `.m3u` file via FilePicker, resolve each line to a matching library song by filename.
-- [ ] **Smart Auto-Playlists: Most Played / Recently Played** — §6 Smart Recommendations. Needs a play-count counter in storage (increment on song end) plus a "Recently Played" list from existing history.
-- [ ] **Dynamic Theme from Album Art** *(new)* — extract the dominant/average color from the current song's cover art and tint the NowPlaying gradient + accent color live, on top of the existing manual accent-color picker.
 - [ ] **Waveform Seek Bar** *(new)* — replace the plain `IonRange` progress bar on NowPlaying with a waveform-style scrubber for a more premium feel.
 - [ ] **Gesture Controls on Mini Player** *(new)* — swipe left/right on the mini player to skip next/previous, swipe down to dismiss.
 - [ ] **Home Screen Widget** — §6 Widgets & Shortcuts. Mini player widget with play/pause/skip.

@@ -20,6 +20,8 @@ interface LibraryContextType {
   favoriteSongs: Song[];
   isFavorite: (songId: string) => boolean;
   toggleFavorite: (songId: string) => Promise<void>;
+  playCounts: Record<string, number>;
+  mostPlayedSongs: Song[];
 }
 
 const LibraryContext = createContext<LibraryContextType | undefined>(undefined);
@@ -28,6 +30,7 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [songs, setSongs] = useState<Song[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [favoriteSongIds, setFavoriteSongIds] = useState<Set<string>>(new Set());
+  const [playCounts, setPlayCounts] = useState<Record<string, number>>({});
   const [isScanning] = useState(false);
   const [scanProgress] = useState<{ current: number; total: number; currentFile: string } | null>(null);
 
@@ -36,14 +39,16 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
   }, []);
 
   const loadLibrary = async () => {
-    const [storedSongs, storedPlaylists, storedFavoriteIds] = await Promise.all([
+    const [storedSongs, storedPlaylists, storedFavoriteIds, storedPlayCounts] = await Promise.all([
       storageService.getSongs(),
       storageService.getPlaylists(),
-      storageService.getFavoriteSongIds()
+      storageService.getFavoriteSongIds(),
+      storageService.getPlayCounts()
     ]);
     setSongs(storedSongs);
     setPlaylists(storedPlaylists);
     setFavoriteSongIds(new Set(storedFavoriteIds));
+    setPlayCounts(storedPlayCounts);
   };
 
   const refreshLibrary = async () => {
@@ -114,6 +119,10 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const favoriteSongs = songs.filter(song => favoriteSongIds.has(song.id));
 
+  const mostPlayedSongs = songs
+    .filter(song => (playCounts[song.id] || 0) > 0)
+    .sort((a, b) => (playCounts[b.id] || 0) - (playCounts[a.id] || 0));
+
   return (
     <LibraryContext.Provider value={{
       songs,
@@ -132,7 +141,9 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
       favoriteSongIds,
       favoriteSongs,
       isFavorite,
-      toggleFavorite
+      toggleFavorite,
+      playCounts,
+      mostPlayedSongs
     }}>
       {children}
     </LibraryContext.Provider>

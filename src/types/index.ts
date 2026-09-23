@@ -2,6 +2,7 @@ export interface Profile {
   name: string;
   accentColor: string;
   createdAt: number;
+  dynamicTheme?: boolean; // Tint NowPlaying from album art; defaults to true when unset
 }
 
 export interface Song {

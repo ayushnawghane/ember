@@ -5,6 +5,7 @@ import { FolderScanner } from '@/plugins/folderScanner';
 import { mediaSessionService } from './mediaSessionService';
 import { notificationService } from './notificationService';
 import { equalizerService } from './equalizerService';
+import { storageService } from './storage';
 
 class AudioPlayerService {
   private audio: HTMLAudioElement | null = null;
@@ -832,6 +833,10 @@ class AudioPlayerService {
   }
 
   private handleSongEnd() {
+    if (this.state.currentSong) {
+      void storageService.incrementPlayCount(this.state.currentSong.id);
+    }
+
     if (this.state.repeat === 'one') {
       this.seek(0);
       this.play();

@@ -32,6 +32,8 @@ import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { getLyricsForSong, type LyricLine } from '@/services/lyricsService';
+import { extractDominantColor, buildAccentGradient } from '@/services/colorExtractionService';
+import type { ColorOption } from '@/types';
 import './NowPlaying.css';
 
 const NowPlaying: React.FC = () => {
@@ -47,7 +49,7 @@ const NowPlaying: React.FC = () => {
     startSleepTimer,
     cancelSleepTimer
   } = usePlayer();
-  const { accentColor } = useProfile();
+  const { profile, accentColor } = useProfile();
   const { isFavorite, toggleFavorite } = useLibrary();
   const [currentTime, setCurrentTime] = useState(0);
   const [showShareToast, setShowShareToast] = useState(false);
@@ -55,8 +57,13 @@ const NowPlaying: React.FC = () => {
   const [lyrics, setLyrics] = useState<LyricLine[] | null | 'loading'>('loading');
   const [showLyricsModal, setShowLyricsModal] = useState(false);
   const [showNoLyricsToast, setShowNoLyricsToast] = useState(false);
+  const [dynamicColor, setDynamicColor] = useState<string | null>(null);
   const lyricLineRefs = useRef<Array<HTMLParagraphElement | null>>([]);
   const isLiked = state.currentSong ? isFavorite(state.currentSong.id) : false;
+  const dynamicThemeEnabled = profile?.dynamicTheme !== false;
+  const activeAccent: ColorOption = (dynamicThemeEnabled && dynamicColor)
+    ? { name: 'Dynamic', value: dynamicColor, gradient: buildAccentGradient(dynamicColor) }
+    : accentColor;
   const sleepTimerActive = state.sleepTimerEndAt !== null;
   const sleepTimerRemainingLabel = (() => {
     if (!state.sleepTimerEndAt) return null;
@@ -69,6 +76,22 @@ const NowPlaying: React.FC = () => {
   useEffect(() => {
     setCurrentTime(state.currentTime);
   }, [state.currentTime]);
+
+  useEffect(() => {
+    if (!dynamicThemeEnabled || !state.currentSong?.coverArt) {
+      setDynamicColor(null);
+      return;
+    }
+    let cancelled = false;
+    void extractDominantColor(state.currentSong.coverArt).then((color) => {
+      if (!cancelled) {
+        setDynamicColor(color);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [state.currentSong, dynamicThemeEnabled]);
 
   useEffect(() => {
     if (!state.currentSong) {
@@ -180,7 +203,7 @@ const NowPlaying: React.FC = () => {
             <IonButton
               fill="clear"
               className={`header-btn ${sleepTimerActive ? 'active' : ''}`}
-              style={{ '--accent-color': accentColor.value } as any}
+              style={{ '--accent-color': activeAccent.value } as any}
               onClick={() => setShowSleepTimerSheet(true)}
             >
               <IonIcon icon={moon} />
@@ -193,7 +216,7 @@ const NowPlaying: React.FC = () => {
               className="header-btn"
               onClick={() => state.currentSong && void toggleFavorite(state.currentSong.id)}
             >
-              <IonIcon icon={heart} style={{ color: isLiked ? accentColor.value : 'white' }} />
+              <IonIcon icon={heart} style={{ color: isLiked ? activeAccent.value : 'white' }} />
             </IonButton>
           </div>
         </div>
@@ -204,7 +227,7 @@ const NowPlaying: React.FC = () => {
             fill="clear"
             onClick={toggleShuffle}
             className={`floating-btn ${state.shuffle ? 'active' : ''}`}
-            style={{ '--accent-color': accentColor.value } as any}
+            style={{ '--accent-color': activeAccent.value } as any}
           >
             <IonIcon icon={shuffle} />
           </IonButton>
@@ -212,14 +235,14 @@ const NowPlaying: React.FC = () => {
             fill="clear"
             onClick={toggleRepeat}
             className={`floating-btn ${state.repeat !== 'none' ? 'active' : ''}`}
-            style={{ '--accent-color': accentColor.value } as any}
+            style={{ '--accent-color': activeAccent.value } as any}
           >
             <IonIcon icon={state.repeat === 'one' ? repeat : repeatOutline} />
           </IonButton>
           <IonButton
             fill="clear"
             className={`floating-btn ${lyrics && lyrics !== 'loading' ? 'active' : ''}`}
-            style={{ '--accent-color': accentColor.value } as any}
+            style={{ '--accent-color': activeAccent.value } as any}
             onClick={handleOpenLyrics}
           >
             <IonIcon icon={documentTextOutline} />
@@ -251,7 +274,7 @@ const NowPlaying: React.FC = () => {
               max={state.duration || 100}
               onIonChange={handleSeek}
               className="progress-bar"
-              style={{ '--bar-background-active': accentColor.value } as any}
+              style={{ '--bar-background-active': activeAccent.value } as any}
             />
             <div className="time-display">
               <IonText className="current-time">{formatTime(currentTime)}</IonText>
@@ -265,7 +288,7 @@ const NowPlaying: React.FC = () => {
               fill="clear"
               onClick={previous}
               className="control-btn skip-btn"
-              style={{ color: accentColor.value }}
+              style={{ color: activeAccent.value }}
             >
               <IonIcon icon={playSkipBack} />
             </IonButton>
@@ -274,7 +297,7 @@ const NowPlaying: React.FC = () => {
               fill="solid"
               onClick={togglePlay}
               className="play-btn"
-              style={{ '--background': accentColor.value }}
+              style={{ '--background': activeAccent.value }}
             >
               <IonIcon icon={state.isPlaying ? pause : play} />
             </IonButton>
@@ -283,7 +306,7 @@ const NowPlaying: React.FC = () => {
               fill="clear"
               onClick={next}
               className="control-btn skip-btn"
-              style={{ color: accentColor.value }}
+              style={{ color: activeAccent.value }}
             >
               <IonIcon icon={playSkipForward} />
             </IonButton>

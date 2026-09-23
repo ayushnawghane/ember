@@ -49,8 +49,8 @@ type SongSortOption =
 
 const Library: React.FC = () => {
   const routerHistory = useHistory();
-  const { songs, playlists, refreshLibrary, createPlaylist, addToPlaylist, favoriteSongIds } = useLibrary();
-  const { state: playerState, playQueue, addMultipleToQueue } = usePlayer();
+  const { songs, playlists, refreshLibrary, createPlaylist, addToPlaylist, favoriteSongIds, mostPlayedSongs } = useLibrary();
+  const { state: playerState, playQueue, addMultipleToQueue, getHistory } = usePlayer();
   const { profile, accentColor } = useProfile();
   const [activeTab, setActiveTab] = useState<'foryou' | 'songs' | 'playlists'>('foryou');
   const [filteredSongs, setFilteredSongs] = useState<Song[]>(songs);
@@ -86,7 +86,11 @@ const Library: React.FC = () => {
 
   // Get recently added songs
   const recentlyAdded = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
-  
+
+  // Smart auto-playlists
+  const topPlayedSongs = mostPlayedSongs.slice(0, 5);
+  const recentlyPlayed = getHistory().slice(0, 5);
+
   // Get featured song (first song or random)
   const featuredSong = songs[0];
   const normalizeText = (value: string) => value.trim().toLocaleLowerCase();
@@ -460,6 +464,52 @@ const Library: React.FC = () => {
                       song={song}
                       index={index}
                       songs={recentlyAdded}
+                      isActive={playerState.currentSong?.id === song.id}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Most Played Section */}
+            {topPlayedSongs.length > 0 && (
+              <div className="section-container">
+                <div className="section-header">
+                  <h3 className="section-title">Most Played</h3>
+                </div>
+                <div className="recently-added-list">
+                  {topPlayedSongs.map((song, index) => (
+                    <SongListItem
+                      key={song.id}
+                      song={song}
+                      index={index}
+                      songs={topPlayedSongs}
+                      isActive={playerState.currentSong?.id === song.id}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Recently Played Section */}
+            {recentlyPlayed.length > 0 && (
+              <div className="section-container">
+                <div className="section-header">
+                  <h3 className="section-title">Recently Played</h3>
+                  <button
+                    className="view-all-btn"
+                    onClick={() => routerHistory.push('/queue')}
+                  >
+                    View All
+                  </button>
+                </div>
+                <div className="recently-added-list">
+                  {recentlyPlayed.map((song, index) => (
+                    <SongListItem
+                      key={`${song.id}-history-${index}`}
+                      song={song}
+                      index={index}
+                      songs={recentlyPlayed}
                       isActive={playerState.currentSong?.id === song.id}
                     />
                   ))}
