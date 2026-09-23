@@ -5,7 +5,8 @@ import {
   IonButton,
   IonIcon,
   IonRange,
-  IonText
+  IonText,
+  IonToast
 } from '@ionic/react';
 import {
   chevronDown,
@@ -21,16 +22,20 @@ import {
   share
 } from 'ionicons/icons';
 import { useHistory } from 'react-router';
+import { Share } from '@capacitor/share';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
+import { useLibrary } from '@/contexts/LibraryContext';
 import './NowPlaying.css';
 
 const NowPlaying: React.FC = () => {
   const history = useHistory();
   const { state, togglePlay, seek, next, previous, toggleShuffle, toggleRepeat } = usePlayer();
   const { accentColor } = useProfile();
+  const { isFavorite, toggleFavorite } = useLibrary();
   const [currentTime, setCurrentTime] = useState(0);
-  const [isLiked, setIsLiked] = useState(false);
+  const [showShareToast, setShowShareToast] = useState(false);
+  const isLiked = state.currentSong ? isFavorite(state.currentSong.id) : false;
 
   useEffect(() => {
     setCurrentTime(state.currentTime);
@@ -47,6 +52,28 @@ const NowPlaying: React.FC = () => {
     const value = e.detail.value as number;
     seek(value);
     setCurrentTime(value);
+  };
+
+  const handleShare = async () => {
+    if (!state.currentSong) return;
+    const text = `${state.currentSong.title} - ${state.currentSong.artist}`;
+    const shareText = `I'm listening to ${text} on Aura Music`;
+    try {
+      await Share.share({
+        title: state.currentSong.title,
+        text: shareText
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message.toLowerCase().includes('cancel')) {
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(shareText);
+        setShowShareToast(true);
+      } catch (clipboardError) {
+        console.error('Error sharing song:', error, clipboardError);
+      }
+    }
   };
 
   if (!state.currentSong) {
@@ -83,7 +110,11 @@ const NowPlaying: React.FC = () => {
           <IonButton fill="clear" onClick={() => history.goBack()} className="header-btn">
             <IonIcon icon={chevronDown} />
           </IonButton>
-          <IonButton fill="clear" className="header-btn" onClick={() => setIsLiked(!isLiked)}>
+          <IonButton
+            fill="clear"
+            className="header-btn"
+            onClick={() => state.currentSong && void toggleFavorite(state.currentSong.id)}
+          >
             <IonIcon icon={heart} style={{ color: isLiked ? accentColor.value : 'white' }} />
           </IonButton>
         </div>
@@ -106,7 +137,7 @@ const NowPlaying: React.FC = () => {
           >
             <IonIcon icon={state.repeat === 'one' ? repeat : repeatOutline} />
           </IonButton>
-          <IonButton fill="clear" className="floating-btn">
+          <IonButton fill="clear" className="floating-btn" onClick={() => void handleShare()}>
             <IonIcon icon={share} />
           </IonButton>
           <IonButton fill="clear" routerLink="/queue" className="floating-btn queue-btn">
@@ -172,6 +203,15 @@ const NowPlaying: React.FC = () => {
           </div>
         </div>
       </IonContent>
+
+      <IonToast
+        isOpen={showShareToast}
+        onDidDismiss={() => setShowShareToast(false)}
+        message="Copied song info to clipboard"
+        duration={2000}
+        position="bottom"
+        color="dark"
+      />
     </IonPage>
   );
 };

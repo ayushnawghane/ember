@@ -13,6 +13,7 @@ import type { Song } from '@/types';
 import { AlbumArt } from './AlbumArt';
 import { useProfile } from '@/contexts/ProfileContext';
 import { usePlayer } from '@/contexts/PlayerContext';
+import { useLibrary } from '@/contexts/LibraryContext';
 
 interface SongListItemProps {
   song: Song;
@@ -41,11 +42,12 @@ export const SongListItem: React.FC<SongListItemProps> = ({
     playNext,
     state
   } = usePlayer();
+  const { isFavorite: checkIsFavorite, toggleFavorite } = useLibrary();
 
   const [showActionSheet, setShowActionSheet] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
-  const [isFavorite, setIsFavorite] = useState(false);
+  const isFavorite = checkIsFavorite(song.id);
 
   const handleClick = () => {
     if (isSelecting) {
@@ -70,7 +72,7 @@ export const SongListItem: React.FC<SongListItemProps> = ({
   };
 
   const handleToggleFavorite = () => {
-    setIsFavorite(!isFavorite);
+    void toggleFavorite(song.id);
     setToastMessage(isFavorite ? 'Removed from favorites' : 'Added to favorites');
     setShowToast(true);
     setShowActionSheet(false);

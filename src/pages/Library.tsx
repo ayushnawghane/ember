@@ -16,10 +16,10 @@ import {
   IonInput,
   useIonViewWillEnter
 } from '@ionic/react';
-import { 
-  musicalNote, 
-  play, 
-  scan, 
+import {
+  musicalNote,
+  play,
+  scan,
   search,
   trendingUp,
   time,
@@ -28,7 +28,8 @@ import {
   add,
   checkmarkCircleOutline,
   close,
-  swapVertical
+  swapVertical,
+  folderOpen
 } from 'ionicons/icons';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
@@ -48,7 +49,7 @@ type SongSortOption =
 
 const Library: React.FC = () => {
   const routerHistory = useHistory();
-  const { songs, playlists, refreshLibrary, createPlaylist, addToPlaylist } = useLibrary();
+  const { songs, playlists, refreshLibrary, createPlaylist, addToPlaylist, favoriteSongIds } = useLibrary();
   const { state: playerState, playQueue, addMultipleToQueue } = usePlayer();
   const { profile, accentColor } = useProfile();
   const [activeTab, setActiveTab] = useState<'foryou' | 'songs' | 'playlists'>('foryou');
@@ -65,6 +66,7 @@ const Library: React.FC = () => {
   const [sortOption, setSortOption] = useState<SongSortOption>('latest');
   const [showSortActionSheet, setShowSortActionSheet] = useState(false);
   const [alphaFilter, setAlphaFilter] = useState<string>('ALL');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   // Update filtered songs when library changes
   React.useEffect(() => {
@@ -126,11 +128,15 @@ const Library: React.FC = () => {
   }, [filteredSongs, sortOption]);
 
   const displayedSongs = useMemo(() => {
-    if (alphaFilter === 'ALL') {
-      return sortedSongs;
+    let result = sortedSongs;
+    if (favoritesOnly) {
+      result = result.filter((song) => favoriteSongIds.has(song.id));
     }
-    return sortedSongs.filter((song) => getSongIndexLetter(song) === alphaFilter);
-  }, [alphaFilter, sortedSongs]);
+    if (alphaFilter !== 'ALL') {
+      result = result.filter((song) => getSongIndexLetter(song) === alphaFilter);
+    }
+    return result;
+  }, [alphaFilter, sortedSongs, favoritesOnly, favoriteSongIds]);
 
   const availableIndexLetters = useMemo(() => {
     const letters = new Set<string>();
@@ -298,6 +304,9 @@ const Library: React.FC = () => {
             <IonButton fill="clear" onClick={() => setShowSearch(!showSearch)}>
               <IonIcon icon={search} />
             </IonButton>
+            <IonButton fill="clear" routerLink="/folders">
+              <IonIcon icon={folderOpen} />
+            </IonButton>
             <IonButton fill="clear" routerLink="/scan">
               <IonIcon icon={scan} />
             </IonButton>
@@ -321,7 +330,7 @@ const Library: React.FC = () => {
         {/* Welcome Message */}
         <div className="welcome-section">
           <p className="greeting">Good evening, {profile?.name || 'Guest'}</p>
-          <h2 className="welcome-title">What's your vibe today?</h2>
+          <h2 className="welcome-title">What&apos;s your vibe today?</h2>
         </div>
 
         {/* Search Bar (Collapsible) */}
@@ -344,7 +353,10 @@ const Library: React.FC = () => {
           </button>
           <button
             className={`tab-btn ${activeTab === 'songs' ? 'active' : ''}`}
-            onClick={() => setActiveTab('songs')}
+            onClick={() => {
+              setActiveTab('songs');
+              setFavoritesOnly(false);
+            }}
           >
             Songs
           </button>
@@ -406,9 +418,12 @@ const Library: React.FC = () => {
                 </div>
                 <span className="quick-card-label">Recent</span>
               </div>
-              <div 
+              <div
                 className="quick-card"
-                onClick={() => setActiveTab('playlists')}
+                onClick={() => {
+                  setActiveTab('songs');
+                  setFavoritesOnly(true);
+                }}
               >
                 <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
                   <IonIcon icon={heart} />
@@ -527,18 +542,36 @@ const Library: React.FC = () => {
                     <IonIcon icon={swapVertical} slot="start" />
                     {sortLabelMap[sortOption]}
                   </IonButton>
+
+                  {favoritesOnly && (
+                    <IonButton fill="outline" size="small" onClick={() => setFavoritesOnly(false)}>
+                      <IonIcon icon={heart} slot="start" />
+                      Liked Songs
+                      <IonIcon icon={close} slot="end" />
+                    </IonButton>
+                  )}
                 </div>
 
                 <div className="songs-list-wrapper">
                   <div className="songs-list">
                     {displayedSongs.length === 0 ? (
-                      <EmptyState
-                        icon={musicalNote}
-                        title={`No songs for "${alphaFilter}"`}
-                        message="Pick another letter or switch to All"
-                        actionLabel="Show All"
-                        onAction={() => setAlphaFilter('ALL')}
-                      />
+                      favoritesOnly ? (
+                        <EmptyState
+                          icon={heart}
+                          title="No liked songs yet"
+                          message="Tap the heart on a song to add it here"
+                          actionLabel="Show All Songs"
+                          onAction={() => setFavoritesOnly(false)}
+                        />
+                      ) : (
+                        <EmptyState
+                          icon={musicalNote}
+                          title={`No songs for "${alphaFilter}"`}
+                          message="Pick another letter or switch to All"
+                          actionLabel="Show All"
+                          onAction={() => setAlphaFilter('ALL')}
+                        />
+                      )
                     ) : (
                       displayedSongs.map((song, index) => (
                         <SongListItem

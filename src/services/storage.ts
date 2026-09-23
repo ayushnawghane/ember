@@ -118,6 +118,17 @@ class StorageService {
     }
   }
 
+  async getFavoriteSongIds(): Promise<string[]> {
+    await this.init();
+    const favorites = await this.storage.get('favoriteSongIds');
+    return favorites || [];
+  }
+
+  async setFavoriteSongIds(songIds: string[]): Promise<void> {
+    await this.init();
+    await this.storage.set('favoriteSongIds', songIds);
+  }
+
   async getPlayerState(): Promise<any> {
     await this.init();
     return await this.storage.get('playerState');

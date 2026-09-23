@@ -15,6 +15,10 @@ interface LibraryContextType {
   addToPlaylist: (playlistId: string, songId: string) => Promise<void>;
   removeFromPlaylist: (playlistId: string, songId: string) => Promise<void>;
   getPlaylistSongs: (playlistId: string) => Song[];
+  favoriteSongIds: Set<string>;
+  favoriteSongs: Song[];
+  isFavorite: (songId: string) => boolean;
+  toggleFavorite: (songId: string) => Promise<void>;
 }
 
 const LibraryContext = createContext<LibraryContextType | undefined>(undefined);
@@ -22,6 +26,7 @@ const LibraryContext = createContext<LibraryContextType | undefined>(undefined);
 export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [songs, setSongs] = useState<Song[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [favoriteSongIds, setFavoriteSongIds] = useState<Set<string>>(new Set());
   const [isScanning] = useState(false);
   const [scanProgress] = useState<{ current: number; total: number; currentFile: string } | null>(null);
 
@@ -30,12 +35,14 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
   }, []);
 
   const loadLibrary = async () => {
-    const [storedSongs, storedPlaylists] = await Promise.all([
+    const [storedSongs, storedPlaylists, storedFavoriteIds] = await Promise.all([
       storageService.getSongs(),
-      storageService.getPlaylists()
+      storageService.getPlaylists(),
+      storageService.getFavoriteSongIds()
     ]);
     setSongs(storedSongs);
     setPlaylists(storedPlaylists);
+    setFavoriteSongIds(new Set(storedFavoriteIds));
   };
 
   const refreshLibrary = async () => {
@@ -86,6 +93,21 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
     return songs.filter(song => playlist.songs.includes(song.id));
   };
 
+  const isFavorite = (songId: string): boolean => favoriteSongIds.has(songId);
+
+  const toggleFavorite = async (songId: string) => {
+    const next = new Set(favoriteSongIds);
+    if (next.has(songId)) {
+      next.delete(songId);
+    } else {
+      next.add(songId);
+    }
+    setFavoriteSongIds(next);
+    await storageService.setFavoriteSongIds(Array.from(next));
+  };
+
+  const favoriteSongs = songs.filter(song => favoriteSongIds.has(song.id));
+
   return (
     <LibraryContext.Provider value={{
       songs,
@@ -99,7 +121,11 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
       deletePlaylist,
       addToPlaylist,
       removeFromPlaylist,
-      getPlaylistSongs
+      getPlaylistSongs,
+      favoriteSongIds,
+      favoriteSongs,
+      isFavorite,
+      toggleFavorite
     }}>
       {children}
     </LibraryContext.Provider>

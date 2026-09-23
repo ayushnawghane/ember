@@ -137,7 +137,7 @@ const Scan: React.FC = () => {
       setIsScanning(false);
       setProgress(null);
     }
-  }, [history]);
+  }, [history, refreshLibrary]);
 
   const saveSongsAndFinish = useCallback(async (songs: Song[]) => {
     const existingSongs = await storageService.getSongs();
@@ -308,7 +308,7 @@ const Scan: React.FC = () => {
               
               <div className="scan-text">
                 <h2>Scan for Music</h2>
-                <p>We'll search your device for audio files and extract metadata</p>
+                <p>We&apos;ll search your device for audio files and extract metadata</p>
                 <p className="scan-directories">
                   Selected folder: {selectedDirectoryLabel || 'None'}
                 </p>

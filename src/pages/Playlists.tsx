@@ -15,15 +15,33 @@ import {
   IonInput,
   IonFab,
   IonFabButton,
-  IonAlert
+  IonAlert,
+  IonToast
 } from '@ionic/react';
-import { arrowBack, add, list, trash, play, musicalNote } from 'ionicons/icons';
+import { arrowBack, add, list, trash, play, musicalNote, shareOutline } from 'ionicons/icons';
 import { useHistory } from 'react-router';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
-import type { Playlist } from '@/types';
+import type { Playlist, Song } from '@/types';
 import './Playlists.css';
+
+const sanitizeFileName = (name: string): string => {
+  const sanitized = name.trim().replace(/[\\/:*?"<>|]/g, '_');
+  return sanitized.length > 0 ? sanitized : 'playlist';
+};
+
+const buildM3UContent = (songs: Song[]): string => {
+  const lines = ['#EXTM3U'];
+  for (const song of songs) {
+    lines.push(`#EXTINF:${Math.round(song.duration)},${song.artist} - ${song.title}`);
+    lines.push(song.path);
+  }
+  return lines.join('\n');
+};
 
 const Playlists: React.FC = () => {
   const history = useHistory();
@@ -34,6 +52,7 @@ const Playlists: React.FC = () => {
   const [newPlaylistName, setNewPlaylistName] = useState('');
   const [selectedPlaylist, setSelectedPlaylist] = useState<Playlist | null>(null);
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const handleCreatePlaylist = async () => {
     if (newPlaylistName.trim()) {
@@ -66,6 +85,50 @@ const Playlists: React.FC = () => {
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     return `${mins} min`;
+  };
+
+  const handleExportPlaylist = async (playlist: Playlist) => {
+    setExportError(null);
+    const playlistSongs = getPlaylistSongs(playlist.id);
+    if (playlistSongs.length === 0) {
+      setExportError('This playlist has no songs to export.');
+      return;
+    }
+
+    const fileName = `${sanitizeFileName(playlist.name)}.m3u`;
+    const content = buildM3UContent(playlistSongs);
+
+    try {
+      if (Capacitor.isNativePlatform()) {
+        await Filesystem.writeFile({
+          path: fileName,
+          data: content,
+          directory: Directory.Cache,
+          encoding: Encoding.UTF8
+        });
+        const { uri } = await Filesystem.getUri({ path: fileName, directory: Directory.Cache });
+        await Share.share({
+          title: playlist.name,
+          url: uri
+        });
+      } else {
+        const blob = new Blob([content], { type: 'audio/x-mpegurl' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = fileName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.toLowerCase().includes('cancel')) {
+        return;
+      }
+      console.error('Error exporting playlist:', error);
+      setExportError('Unable to export playlist. Please try again.');
+    }
   };
 
   return (
@@ -208,6 +271,12 @@ const Playlists: React.FC = () => {
               <IonTitle>{selectedPlaylist.name}</IonTitle>
               <IonButton
                 fill="clear"
+                onClick={() => void handleExportPlaylist(selectedPlaylist)}
+              >
+                <IonIcon icon={shareOutline} />
+              </IonButton>
+              <IonButton
+                fill="clear"
                 onClick={() => setShowDeleteAlert(true)}
                 color="danger"
               >
@@ -254,6 +323,15 @@ const Playlists: React.FC = () => {
             </IonContent>
           </IonModal>
         )}
+
+        <IonToast
+          isOpen={!!exportError}
+          onDidDismiss={() => setExportError(null)}
+          message={exportError || ''}
+          duration={2500}
+          position="bottom"
+          color="danger"
+        />
       </IonContent>
     </IonPage>
   );

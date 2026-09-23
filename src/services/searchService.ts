@@ -161,11 +161,12 @@ class SearchService {
         case 'album':
           key = song.album || 'Unknown Album';
           break;
-        case 'folder':
+        case 'folder': {
           // Extract folder from path
           const pathParts = song.path.split('/');
           key = pathParts[pathParts.length - 2] || 'Root';
           break;
+        }
         default:
           key = 'Unknown';
       }

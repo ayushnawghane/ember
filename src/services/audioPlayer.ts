@@ -26,6 +26,7 @@ class AudioPlayerService {
   private suppressNextNotificationSync = false;
   private activeObjectUrl: string | null = null;
   private androidMediaPermissionGranted = false;
+  private shuffledPlayedIndices: Set<number> = new Set();
 
   constructor() {
     this.initializeAudio();
@@ -564,6 +565,7 @@ class AudioPlayerService {
     this.state.queue = [...queue];
     this.state.originalQueue = [...queue];
     this.state.queueIndex = startIndex;
+    this.shuffledPlayedIndices.clear();
     if (queue[startIndex]) {
       this.playSong(queue[startIndex]);
     }
@@ -681,7 +683,15 @@ class AudioPlayerService {
     let nextIndex: number;
 
     if (this.state.shuffle) {
-      nextIndex = Math.floor(Math.random() * this.state.queue.length);
+      const shuffledIndex = this.getNextShuffledIndex();
+      if (shuffledIndex === -1) {
+        this.state.isPlaying = false;
+        this.state.currentTime = this.state.duration;
+        this.updateMediaControls();
+        this.notifyListeners();
+        return;
+      }
+      nextIndex = shuffledIndex;
     } else {
       nextIndex = this.state.queueIndex + 1;
       if (nextIndex >= this.state.queue.length) {
@@ -699,6 +709,27 @@ class AudioPlayerService {
 
     this.state.queueIndex = nextIndex;
     this.playSong(this.state.queue[nextIndex]);
+  }
+
+  // Pick the next shuffled index, playing every song once before repeating any.
+  // Returns -1 when the queue is exhausted and repeat is not set to 'all'.
+  private getNextShuffledIndex(): number {
+    const queueLength = this.state.queue.length;
+    this.shuffledPlayedIndices.add(this.state.queueIndex);
+
+    let remaining = Array.from({ length: queueLength }, (_, i) => i)
+      .filter(i => !this.shuffledPlayedIndices.has(i));
+
+    if (remaining.length === 0) {
+      if (this.state.repeat !== 'all') {
+        return -1;
+      }
+      this.shuffledPlayedIndices.clear();
+      remaining = Array.from({ length: queueLength }, (_, i) => i)
+        .filter(i => i !== this.state.queueIndex || queueLength === 1);
+    }
+
+    return remaining[Math.floor(Math.random() * remaining.length)];
   }
 
   previous() {
@@ -725,6 +756,7 @@ class AudioPlayerService {
 
   toggleShuffle() {
     this.state.shuffle = !this.state.shuffle;
+    this.shuffledPlayedIndices.clear();
     this.notifyListeners();
   }
 

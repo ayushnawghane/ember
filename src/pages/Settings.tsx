@@ -22,6 +22,7 @@ import {
 } from 'ionicons/icons';
 import { useHistory } from 'react-router';
 import { useProfile } from '@/contexts/ProfileContext';
+import { storageService } from '@/services/storage';
 import { ACCENT_COLORS } from '@/types';
 import './Settings.css';
 
@@ -36,8 +37,8 @@ const Settings: React.FC = () => {
     updateProfile({ accentColor: colorValue });
   };
 
-  const handleReset = () => {
-    // Clear all app data
+  const handleReset = async () => {
+    await storageService.clearAll();
     localStorage.clear();
     window.location.href = '/';
   };

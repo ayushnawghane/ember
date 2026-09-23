@@ -12,8 +12,11 @@ import {
   IonLabel,
   IonThumbnail,
   IonAlert,
-  IonToast
+  IonToast,
+  IonReorderGroup,
+  IonReorder
 } from '@ionic/react';
+import type { ItemReorderEventDetail } from '@ionic/core';
 import { 
   arrowBack, 
   list, 
@@ -32,11 +35,12 @@ import './Queue.css';
 
 const Queue: React.FC = () => {
   const routerHistory = useHistory();
-  const { 
-    state, 
-    playQueue, 
-    removeFromQueue, 
-    clearQueue, 
+  const {
+    state,
+    playQueue,
+    removeFromQueue,
+    clearQueue,
+    reorderQueue,
     getHistory,
     playFromHistory
   } = usePlayer();
@@ -64,6 +68,13 @@ const Queue: React.FC = () => {
 
   const handlePlayFromIndex = (index: number) => {
     playQueue(state.queue, index);
+  };
+
+  const handleReorder = (event: CustomEvent<ItemReorderEventDetail>) => {
+    const fromIndex = state.queueIndex + 1 + event.detail.from;
+    const toIndex = state.queueIndex + 1 + event.detail.to;
+    reorderQueue(fromIndex, toIndex);
+    event.detail.complete();
   };
 
   const upcomingSongs = state.queue.slice(state.queueIndex + 1);
@@ -155,17 +166,20 @@ const Queue: React.FC = () => {
                 />
               ) : (
                 <IonList className="queue-list">
+                  <IonReorderGroup disabled={false} onIonItemReorder={handleReorder}>
                   {upcomingSongs.map((song, index) => {
                     const actualIndex = state.queueIndex + 1 + index;
                     return (
-                      <IonItem 
+                      <IonItem
                         key={`${song.id}-${actualIndex}`}
                         className="queue-item"
                       >
-                        <div className="drag-handle" slot="start">
-                          <IonIcon icon={reorderThree} />
-                        </div>
-                        
+                        <IonReorder slot="start">
+                          <div className="drag-handle">
+                            <IonIcon icon={reorderThree} />
+                          </div>
+                        </IonReorder>
+
                         <IonThumbnail slot="start" className="song-thumbnail-small">
                           {song.coverArt ? (
                             <img src={song.coverArt} alt={song.title} />
@@ -204,6 +218,7 @@ const Queue: React.FC = () => {
                       </IonItem>
                     );
                   })}
+                  </IonReorderGroup>
                 </IonList>
               )}
             </div>
