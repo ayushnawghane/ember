@@ -128,7 +128,7 @@ const Scan: React.FC = () => {
       setScanComplete(true);
       
       setTimeout(() => {
-        history.push('/library');
+        history.push('/tabs/library');
       }, 2000);
 
     } catch (err) {
@@ -151,7 +151,7 @@ const Scan: React.FC = () => {
     setFoundSongs(mergedSongs.length);
     setScanComplete(true);
     setTimeout(() => {
-      history.push('/library');
+      history.push('/tabs/library');
     }, 2000);
   }, [history, refreshLibrary]);
 

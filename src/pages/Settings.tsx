@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   IonPage,
   IonContent,
@@ -39,6 +40,7 @@ import { storageService } from '@/services/storage';
 import { equalizerService, BAND_FREQUENCIES, EQUALIZER_PRESETS } from '@/services/equalizerService';
 import { buildLibraryBackup, isValidLibraryBackup, applyLibraryBackup, type LibraryBackup, type ImportMode } from '@/services/libraryBackupService';
 import { decodeBase64ToUtf8 } from '@/utils/encoding';
+import { contentStagger, contentItem } from '@/utils/motionVariants';
 import { ACCENT_COLORS } from '@/types';
 import type { EqualizerSettings } from '@/types';
 import './Settings.css';
@@ -179,11 +181,12 @@ const Settings: React.FC = () => {
       </IonHeader>
 
       <IonContent className="settings-content">
+        <motion.div initial="hidden" animate="visible" variants={contentStagger}>
         {/* Profile Section */}
-        <div className="settings-section">
+        <motion.div className="settings-section" variants={contentItem}>
           <h3 className="section-label">Profile</h3>
           <div className="profile-card">
-            <div 
+            <div
               className="profile-avatar-large"
               style={{ background: accentColor.gradient }}
             >
@@ -194,12 +197,12 @@ const Settings: React.FC = () => {
               <p className="profile-subtitle">Music Enthusiast</p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Appearance Section */}
-        <div className="settings-section">
+        <motion.div className="settings-section" variants={contentItem}>
           <h3 className="section-label">Appearance</h3>
-          
+
           {/* Accent Color */}
           <div className="color-picker-card">
             <div className="setting-header">
@@ -250,10 +253,10 @@ const Settings: React.FC = () => {
               slot="end"
             />
           </IonItem>
-        </div>
+        </motion.div>
 
         {/* Sound Section */}
-        <div className="settings-section">
+        <motion.div className="settings-section" variants={contentItem}>
           <h3 className="section-label">Sound</h3>
 
           <div className="color-picker-card">
@@ -292,7 +295,7 @@ const Settings: React.FC = () => {
                         step={1}
                         value={equalizer.bands[index] ?? 0}
                         onIonChange={(e) => void equalizerService.setBandGain(index, e.detail.value as number)}
-                        style={{ '--bar-background-active': accentColor.value } as any}
+                        style={{ '--bar-background-active': accentColor.value } as React.CSSProperties & Record<string, string>}
                         className="eq-band-range"
                       />
                       <span className="eq-band-value">{(equalizer.bands[index] ?? 0) > 0 ? '+' : ''}{equalizer.bands[index] ?? 0}</span>
@@ -323,28 +326,28 @@ const Settings: React.FC = () => {
               slot="end"
             />
           </IonItem>
-        </div>
+        </motion.div>
 
         {/* Preferences Section */}
-        <div className="settings-section">
+        <motion.div className="settings-section" variants={contentItem}>
           <h3 className="section-label">Preferences</h3>
-          
+
           <IonItem className="settings-item">
             <IonIcon icon={notificationsOutline} slot="start" className="item-icon" />
             <IonLabel>
               <h3>Notifications</h3>
               <p>Show playback notifications</p>
             </IonLabel>
-            <IonToggle 
-              checked={notifications} 
+            <IonToggle
+              checked={notifications}
               onIonChange={e => setNotifications(e.detail.checked)}
               slot="end"
             />
           </IonItem>
-        </div>
+        </motion.div>
 
         {/* Data Section */}
-        <div className="settings-section">
+        <motion.div className="settings-section" variants={contentItem}>
           <h3 className="section-label">Data</h3>
 
           <IonItem
@@ -382,12 +385,12 @@ const Settings: React.FC = () => {
               <p>Clear all data and start fresh</p>
             </IonLabel>
           </IonItem>
-        </div>
+        </motion.div>
 
         {/* About Section */}
-        <div className="settings-section">
+        <motion.div className="settings-section" variants={contentItem}>
           <h3 className="section-label">About</h3>
-          
+
           <IonItem className="settings-item">
             <IonIcon icon={informationCircle} slot="start" className="item-icon" />
             <IonLabel>
@@ -401,7 +404,8 @@ const Settings: React.FC = () => {
             <p className="app-copyright">Your personal music sanctuary</p>
             <p className="app-developer-credit">Developed by Ayush Nawghane (Kraken)</p>
           </div>
-        </div>
+        </motion.div>
+        </motion.div>
 
         {/* Reset Alert */}
         <IonAlert

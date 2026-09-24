@@ -1,15 +1,16 @@
 /* Global Styles - Glassmorphism Design System */
 
 :root {
-  --ion-color-primary: #8B5CF6;
-  --ion-color-primary-rgb: 139, 92, 246;
+  /* Ember: red/black cinematic theme, the app's new default look */
+  --ion-color-primary: #FF3B5C;
+  --ion-color-primary-rgb: 255, 59, 92;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #7C3AED;
-  --ion-color-primary-tint: #A78BFA;
+  --ion-color-primary-shade: #E0304E;
+  --ion-color-primary-tint: #FF6B85;
 
-  --ion-background-color: #0a0a0f;
-  --ion-background-color-rgb: 10, 10, 15;
+  --ion-background-color: #0a0606;
+  --ion-background-color-rgb: 10, 6, 6;
   
   --ion-text-color: #ffffff;
   --ion-text-color-rgb: 255, 255, 255;
@@ -34,7 +35,62 @@
   --ion-color-step-900: #cacacf;
   --ion-color-step-950: #d5d5da;
 
-  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* ---- Ember design system tokens ----
+     System font stack on purpose: this app must work fully offline, so we lean
+     on the OS's own native font (SF Pro / Roboto) rather than a fetched web font,
+     and put the design effort into scale/weight/tracking discipline instead.
+
+     Palette: near-black with a warm red cast (never pure #000 — that reads flat
+     under the accent glow), a single red accent, and one light-source direction
+     (glows/shadows always sit below-and-behind an element, never above). */
+  --ember-bg: #0a0606;
+  --ember-bg-elevated: #120a0a;
+  --ember-surface-1: #160e0e;
+  --ember-surface-2: #1f1414;
+  --ember-surface-3: #2a1a1a;
+  --ember-border: rgba(255, 100, 120, 0.10);
+  --ember-border-strong: rgba(255, 100, 120, 0.20);
+  --ember-text-primary: #fff5f5;
+  --ember-text-secondary: rgba(255, 245, 245, 0.64);
+  --ember-text-tertiary: rgba(255, 245, 245, 0.38);
+  --ember-accent: #FF3B5C;
+  --ember-accent-dim: #E0304E;
+  --ember-accent-bright: #FF6B85;
+  --ember-gradient-accent: linear-gradient(135deg, #FF3B5C 0%, #FF7A8A 100%);
+  --ember-gradient-surface: linear-gradient(160deg, #1f1414 0%, #120a0a 100%);
+  --ember-radius-sm: 12px;
+  --ember-radius-md: 16px;
+  --ember-radius-lg: 24px;
+  --ember-radius-xl: 32px;
+  --ember-shadow-color: rgba(10, 2, 4, 0.6);
+  --ember-shadow-sm: 0 2px 8px var(--ember-shadow-color);
+  --ember-shadow-md: 0 8px 24px var(--ember-shadow-color);
+  --ember-shadow-lg: 0 16px 48px var(--ember-shadow-color);
+  --ember-space-1: 4px;
+  --ember-space-2: 8px;
+  --ember-space-3: 12px;
+  --ember-space-4: 16px;
+  --ember-space-5: 24px;
+  --ember-space-6: 32px;
+  --ember-space-7: 48px;
+  --ember-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Shared floating-controls geometry: the pill tab bar sits at `bottom:
+     max(16px, safe-area)` with a 64px height. The raised center FAB floats
+     entirely above the bar (a real gap, not an overlap) — the two elements
+     never share screen space, so there's nothing for z-index/stacking to
+     get wrong regardless of how Ionic's own tab-bar internals paint. The
+     mini player then floats above the FAB with its own gap. Scrollable
+     page content reserves this much bottom space so its last rows never
+     sit under any of it. */
+  --tabs-bar-bottom: max(16px, env(safe-area-inset-bottom));
+  --tabs-bar-height: 64px;
+  --tabs-fab-size: 52px;
+  --tabs-fab-gap: 0px;
+  --mini-player-gap: 10px;
+  --tabs-content-bottom-space: 230px;
 }
 
 * {
@@ -95,14 +151,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0a0a0f 0%, #12121a 100%);
+  background: radial-gradient(ellipse 120% 60% at 50% -10%, #2a1414 0%, transparent 55%), var(--ember-bg);
 }
 
 .loading-spinner {
   width: 48px;
   height: 48px;
-  border: 3px solid rgba(139, 92, 246, 0.2);
-  border-top-color: #8B5CF6;
+  border: 3px solid color-mix(in srgb, var(--ion-color-primary) 20%, transparent);
+  border-top-color: var(--ion-color-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -114,7 +170,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  background: var(--ember-gradient-accent);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -129,11 +185,97 @@ body {
   display: none;
 }
 
+/* Subtle grain texture to break up flat gradient/solid surfaces. Pure CSS via
+   an inline SVG feTurbulence filter — no image asset, works fully offline. */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  /* z-index is set per usage site, since the right stacking position depends
+     on what it's layered against (e.g. above a background, below interactive UI) */
+}
+
 @media (hover: none) {
   .touch-feedback:active {
     opacity: 0.7;
     transform: scale(0.98);
   }
+}
+
+/* ---- Ember component primitives ----
+   Shared building blocks so every rebuilt page (Library, Playlists, Queue,
+   Settings) draws from the same surface/glow/press language instead of each
+   page inventing its own card and button treatment. */
+
+.ember-card {
+  background: var(--ember-surface-1);
+  border: 1px solid var(--ember-border);
+  border-radius: var(--ember-radius-lg);
+  box-shadow: var(--ember-shadow-sm);
+}
+
+.ember-card-elevated {
+  background: var(--ember-gradient-surface);
+  border: 1px solid var(--ember-border-strong);
+  border-radius: var(--ember-radius-lg);
+  box-shadow: var(--ember-shadow-md);
+}
+
+.ember-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 59, 92, 0.12);
+  border: 1px solid var(--ember-border-strong);
+  color: var(--ember-accent-bright);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Accent-tinted glow, sized in three steps. Uses color-mix so it always
+   matches whatever accent color the user has picked, not just Ember red. */
+.ember-glow-sm {
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ion-color-primary) 35%, transparent);
+}
+
+.ember-glow-md {
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--ion-color-primary) 40%, transparent);
+}
+
+.ember-glow-lg {
+  box-shadow: 0 16px 56px color-mix(in srgb, var(--ion-color-primary) 45%, transparent);
+}
+
+.ember-press {
+  transition: transform 0.15s var(--ember-ease), opacity 0.15s var(--ember-ease);
+}
+
+.ember-press:active {
+  transform: scale(0.96);
+  opacity: 0.88;
+}
+
+.ember-skeleton {
+  background: linear-gradient(
+    100deg,
+    var(--ember-surface-1) 30%,
+    var(--ember-surface-2) 50%,
+    var(--ember-surface-1) 70%
+  );
+  background-size: 200% 100%;
+  animation: emberSkeleton 1.4s ease-in-out infinite;
+  border-radius: var(--ember-radius-md);
+}
+
+@keyframes emberSkeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 .safe-area-top {

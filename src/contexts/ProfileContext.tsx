@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import type { Profile, ColorOption } from '@/types';
 import { storageService } from '@/services/storage';
 import { ACCENT_COLORS } from '@/types';
+import { applyAccentTheme } from '@/utils/theme';
 
 interface ProfileContextType {
   profile: Profile | null;
@@ -51,6 +52,10 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const accentColor = ACCENT_COLORS.find(c => c.value === profile?.accentColor) || ACCENT_COLORS[0];
+
+  useEffect(() => {
+    applyAccentTheme(accentColor.value, accentColor.gradient);
+  }, [accentColor.value, accentColor.gradient]);
 
   return (
     <ProfileContext.Provider value={{

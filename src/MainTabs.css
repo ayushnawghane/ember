@@ -1,0 +1,79 @@
+.ember-tab-bar {
+  --background: rgba(18, 12, 12, 0.85);
+  position: fixed;
+  left: 50%;
+  bottom: var(--tabs-bar-bottom, max(16px, env(safe-area-inset-bottom)));
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 420px;
+  height: var(--tabs-bar-height, 64px);
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.ember-tab-btn {
+  --color: rgba(255, 255, 255, 0.45);
+  --color-selected: var(--tab-accent, #ff3b5c);
+}
+
+.ember-tab-btn ion-icon {
+  font-size: 1.4rem;
+}
+
+/* Reserves the middle slot's layout space; the visible raised button is a
+   separate element (.ember-scan-fab below) so it isn't clipped by ion-tab-bar. */
+.ember-tab-spacer {
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Raised, glowing center action button — the "create/scan" shortcut.
+   A plain fixed-position button, independent of ion-tab-bar, centered with
+   the same left/transform math as the tab bar itself so the two always
+   align regardless of Ionic's internal tab-bar layout. Sits flush against
+   the bar's top edge (no geometric overlap, so there's nothing for
+   z-index/backdrop-filter to get wrong against Ionic's tab-bar internals),
+   with an oversized glow that bleeds down onto the bar's surface — that
+   glow is pure paint (part of this element's own box-shadow), so it visually
+   welds the two together without either element actually overlapping. */
+.ember-scan-fab {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabs-bar-bottom, max(16px, env(safe-area-inset-bottom))) + var(--tabs-bar-height, 64px) + var(--tabs-fab-gap, 0px));
+  transform: translateX(-50%);
+  width: var(--tabs-fab-size, 52px);
+  height: var(--tabs-fab-size, 52px);
+  border: none;
+  border-radius: 50%;
+  background: var(--tab-accent, #ff3b5c);
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--tab-accent, #ff3b5c) 70%, transparent),
+    0 22px 26px -6px color-mix(in srgb, var(--tab-accent, #ff3b5c) 55%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.15s var(--ember-ease, ease);
+}
+
+.ember-scan-fab:active {
+  transform: translateX(-50%) scale(0.92);
+}
+
+.ember-scan-fab ion-icon {
+  font-size: 1.6rem;
+  color: white;
+}
+
+/* Responsive */
+@media (min-width: 768px) {
+  .ember-tab-bar {
+    max-width: 460px;
+  }
+}

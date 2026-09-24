@@ -14,6 +14,15 @@
   z-index: 0;
 }
 
+/* Ambient Glow — soft accent-colored bloom for a cinematic, premium feel */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: screen;
+  transition: background 0.6s ease;
+}
+
 /* Dark Gradient Overlay */
 .gradient-overlay {
   position: fixed;
@@ -32,11 +41,27 @@
   z-index: 1;
 }
 
+.now-playing-page .grain-overlay {
+  z-index: 1;
+}
+
 .now-playing-content {
   --background: transparent;
   --padding-start: 0;
   --padding-end: 0;
   position: relative;
+  z-index: 2;
+}
+
+/* Framer Motion applies `transform` inline for the drag/entrance animation,
+   which makes this element a new containing block for its `position: fixed`
+   descendants (.floating-actions, .bottom-controls). Pinning it to the exact
+   viewport box up front means those children still resolve top/bottom/etc.
+   against the full screen, and the whole assembly translates together as one
+   unit when dragged — exactly the "drag the screen down" effect we want. */
+.now-playing-drag-surface {
+  position: fixed;
+  inset: 0;
   z-index: 2;
 }
 
@@ -59,17 +84,22 @@
   --color: white;
   --padding-start: 8px;
   --padding-end: 8px;
+  --border-radius: 50%;
+  --background: rgba(255, 255, 255, 0.1);
+  --box-shadow: none;
   width: 44px;
   height: 44px;
-  --border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  overflow: hidden;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 14px var(--ember-shadow-color, rgba(10, 2, 4, 0.6));
   position: relative;
 }
 
 .header-btn.active {
-  background: var(--accent-color, #F97316);
+  --background: var(--accent-color, #F97316);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 20px color-mix(in srgb, var(--accent-color, #F97316) 55%, transparent);
 }
 
 .header-btn ion-icon {
@@ -107,19 +137,23 @@
   --color: white;
   --padding-start: 0;
   --padding-end: 0;
+  --border-radius: 50%;
+  --background: rgba(255, 255, 255, 0.1);
   width: 48px;
   height: 48px;
-  --border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  overflow: hidden;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 14px var(--ember-shadow-color, rgba(10, 2, 4, 0.6));
+  transition: box-shadow 0.3s ease;
   margin: 0;
 }
 
 .floating-btn.active {
-  background: var(--accent-color, #F97316);
+  --background: var(--accent-color, #F97316);
   --color: white;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 20px color-mix(in srgb, var(--accent-color, #F97316) 55%, transparent);
 }
 
 .floating-btn ion-icon {
@@ -168,10 +202,10 @@
 .song-title {
   color: white;
   font-size: 1.8rem;
-  font-weight: 700;
+  font-weight: 800;
   margin: 0 0 8px 0;
   line-height: 1.2;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.8px;
 }
 
 .song-artist {
@@ -218,12 +252,15 @@
 }
 
 .control-btn.skip-btn {
+  --border-radius: 50%;
+  --background: rgba(255, 255, 255, 0.1);
   width: 64px;
   height: 64px;
-  --border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  overflow: hidden;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
 }
 
 .control-btn.skip-btn ion-icon {
@@ -236,7 +273,10 @@
   --padding-end: 0;
   width: 80px;
   height: 80px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 4px 40px color-mix(in srgb, var(--accent-color, #F97316) 60%, transparent);
 }
 
 .play-btn ion-icon {
@@ -252,8 +292,8 @@
   justify-content: center;
   min-height: 100vh;
   gap: 20px;
-  color: rgba(255, 255, 255, 0.6);
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: var(--ember-text-secondary, rgba(255, 245, 245, 0.64));
+  background: radial-gradient(ellipse 120% 60% at 50% -10%, #2a1414 0%, transparent 55%), var(--ember-bg, #0a0606);
 }
 
 /* Responsive Adjustments */

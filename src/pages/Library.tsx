@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   IonPage,
   IonContent,
@@ -35,7 +36,9 @@ import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useHistory } from 'react-router';
-import { SongListItem, AdvancedSearch, EmptyState, MiniPlayer } from '@/components';
+import { SongListItem, AdvancedSearch, EmptyState } from '@/components';
+import { TapScale } from '@/utils/motion';
+import { contentStagger, contentItem } from '@/utils/motionVariants';
 import type { Song } from '@/types';
 import './Library.css';
 
@@ -316,7 +319,7 @@ const Library: React.FC = () => {
             </IonButton>
             <div 
               className="profile-avatar"
-              onClick={() => routerHistory.push('/settings')}
+              onClick={() => routerHistory.push('/tabs/settings')}
               style={{ cursor: 'pointer' }}
             >
               <div 
@@ -331,193 +334,205 @@ const Library: React.FC = () => {
       </IonHeader>
 
       <IonContent className="library-content" fullscreen>
-        {/* Welcome Message */}
-        <div className="welcome-section">
-          <p className="greeting">Good evening, {profile?.name || 'Guest'}</p>
-          <h2 className="welcome-title">What&apos;s your vibe today?</h2>
-        </div>
+        <motion.div initial="hidden" animate="visible" variants={contentStagger}>
+          {/* Welcome Message */}
+          <motion.div className="welcome-section" variants={contentItem}>
+            <p className="greeting">Good evening, {profile?.name || 'Guest'}</p>
+            <h2 className="welcome-title">What&apos;s your vibe today?</h2>
+          </motion.div>
 
-        {/* Search Bar (Collapsible) */}
-        {showSearch && (
-          <div className="search-section">
-            <AdvancedSearch 
-              songs={songs} 
-              onFilterChange={setFilteredSongs}
-            />
-          </div>
-        )}
+          {/* Search Bar (Collapsible) */}
+          {showSearch && (
+            <div className="search-section">
+              <AdvancedSearch
+                songs={songs}
+                onFilterChange={setFilteredSongs}
+              />
+            </div>
+          )}
 
-        {/* Tab Navigation */}
-        <div className="tab-navigation">
-          <button
-            className={`tab-btn ${activeTab === 'foryou' ? 'active' : ''}`}
-            onClick={() => setActiveTab('foryou')}
-          >
-            Your Space
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'songs' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('songs');
-              setFavoritesOnly(false);
-            }}
-          >
-            Songs
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'playlists' ? 'active' : ''}`}
-            onClick={() => setActiveTab('playlists')}
-          >
-            Playlists
-          </button>
-        </div>
+          {/* Tab Navigation */}
+          <motion.div className="tab-navigation" variants={contentItem}>
+            <button
+              className={`tab-btn ${activeTab === 'foryou' ? 'active' : ''}`}
+              onClick={() => setActiveTab('foryou')}
+            >
+              Your Space
+            </button>
+            <button
+              className={`tab-btn ${activeTab === 'songs' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab('songs');
+                setFavoritesOnly(false);
+              }}
+            >
+              Songs
+            </button>
+            <button
+              className={`tab-btn ${activeTab === 'playlists' ? 'active' : ''}`}
+              onClick={() => setActiveTab('playlists')}
+            >
+              Playlists
+            </button>
+          </motion.div>
 
-        {activeTab === 'foryou' && (
-          <div className="foryou-section">
-            {/* Featured Card */}
-            {featuredSong && (
-              <div 
-                className="featured-card"
-                onClick={() => playQueue([featuredSong], 0)}
-              >
-                <div 
-                  className="featured-image"
-                  style={{
-                    backgroundImage: featuredSong.coverArt 
-                      ? `url(${featuredSong.coverArt})`
-                      : accentColor.gradient
-                  }}
+          {activeTab === 'foryou' && (
+            <div className="foryou-section">
+              {/* Featured Card */}
+              {featuredSong && (
+                <motion.div
+                  className="featured-card"
+                  variants={contentItem}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => playQueue([featuredSong], 0)}
                 >
-                  <div className="featured-overlay">
-                    <div className="play-overlay-btn">
-                      <IonIcon icon={play} />
+                  <div
+                    className="featured-image"
+                    style={{
+                      backgroundImage: featuredSong.coverArt
+                        ? `url(${featuredSong.coverArt})`
+                        : accentColor.gradient
+                    }}
+                  >
+                    <div className="featured-overlay">
+                      <div className="play-overlay-btn">
+                        <IonIcon icon={play} />
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="featured-info">
-                  <span className="featured-label">Featured</span>
-                  <h3 className="featured-title">{featuredSong.title}</h3>
-                  <p className="featured-artist">{featuredSong.artist}</p>
-                </div>
-              </div>
-            )}
+                  <div className="featured-info">
+                    <span className="featured-label">Featured</span>
+                    <h3 className="featured-title">{featuredSong.title}</h3>
+                    <p className="featured-artist">{featuredSong.artist}</p>
+                  </div>
+                </motion.div>
+              )}
 
-            {/* Quick Access Cards */}
-            <div className="quick-access-grid">
-              <div 
-                className="quick-card"
-                onClick={() => setActiveTab('songs')}
-              >
-                <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
-                  <IonIcon icon={trendingUp} />
-                </div>
-                <span className="quick-card-label">Trending</span>
-              </div>
-              <div 
-                className="quick-card"
-                onClick={() => routerHistory.push('/queue')}
-              >
-                <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
-                  <IonIcon icon={time} />
-                </div>
-                <span className="quick-card-label">Recent</span>
-              </div>
-              <div
-                className="quick-card"
-                onClick={() => {
-                  setActiveTab('songs');
-                  setFavoritesOnly(true);
-                }}
-              >
-                <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
-                  <IonIcon icon={heart} />
-                </div>
-                <span className="quick-card-label">Liked</span>
-              </div>
-              <div 
-                className="quick-card"
-                onClick={() => routerHistory.push('/settings')}
-              >
-                <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
-                  <IonIcon icon={settings} />
-                </div>
-                <span className="quick-card-label">Settings</span>
-              </div>
-            </div>
-
-            {/* Recently Added Section */}
-            {recentlyAdded.length > 0 && (
-              <div className="section-container">
-                <div className="section-header">
-                  <h3 className="section-title">Recently Added</h3>
-                  <button 
-                    className="view-all-btn"
+              {/* Quick Access Cards */}
+              <motion.div className="quick-access-grid" variants={contentItem}>
+                <TapScale>
+                  <div
+                    className="quick-card"
                     onClick={() => setActiveTab('songs')}
                   >
-                    View All
-                  </button>
-                </div>
-                <div className="recently-added-list">
-                  {recentlyAdded.map((song, index) => (
-                    <SongListItem
-                      key={song.id}
-                      song={song}
-                      index={index}
-                      songs={recentlyAdded}
-                      isActive={playerState.currentSong?.id === song.id}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Most Played Section */}
-            {topPlayedSongs.length > 0 && (
-              <div className="section-container">
-                <div className="section-header">
-                  <h3 className="section-title">Most Played</h3>
-                </div>
-                <div className="recently-added-list">
-                  {topPlayedSongs.map((song, index) => (
-                    <SongListItem
-                      key={song.id}
-                      song={song}
-                      index={index}
-                      songs={topPlayedSongs}
-                      isActive={playerState.currentSong?.id === song.id}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Recently Played Section */}
-            {recentlyPlayed.length > 0 && (
-              <div className="section-container">
-                <div className="section-header">
-                  <h3 className="section-title">Recently Played</h3>
-                  <button
-                    className="view-all-btn"
-                    onClick={() => routerHistory.push('/queue')}
+                    <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
+                      <IonIcon icon={trendingUp} />
+                    </div>
+                    <span className="quick-card-label">Trending</span>
+                  </div>
+                </TapScale>
+                <TapScale>
+                  <div
+                    className="quick-card"
+                    onClick={() => routerHistory.push('/tabs/queue')}
                   >
-                    View All
-                  </button>
-                </div>
-                <div className="recently-added-list">
-                  {recentlyPlayed.map((song, index) => (
-                    <SongListItem
-                      key={`${song.id}-history-${index}`}
-                      song={song}
-                      index={index}
-                      songs={recentlyPlayed}
-                      isActive={playerState.currentSong?.id === song.id}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+                    <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
+                      <IonIcon icon={time} />
+                    </div>
+                    <span className="quick-card-label">Recent</span>
+                  </div>
+                </TapScale>
+                <TapScale>
+                  <div
+                    className="quick-card"
+                    onClick={() => {
+                      setActiveTab('songs');
+                      setFavoritesOnly(true);
+                    }}
+                  >
+                    <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
+                      <IonIcon icon={heart} />
+                    </div>
+                    <span className="quick-card-label">Liked</span>
+                  </div>
+                </TapScale>
+                <TapScale>
+                  <div
+                    className="quick-card"
+                    onClick={() => routerHistory.push('/tabs/settings')}
+                  >
+                    <div className="quick-card-icon" style={{ background: accentColor.gradient }}>
+                      <IonIcon icon={settings} />
+                    </div>
+                    <span className="quick-card-label">Settings</span>
+                  </div>
+                </TapScale>
+              </motion.div>
+
+              {/* Recently Added Section */}
+              {recentlyAdded.length > 0 && (
+                <motion.div className="section-container" variants={contentItem}>
+                  <div className="section-header">
+                    <h3 className="section-title">Recently Added</h3>
+                    <button
+                      className="view-all-btn"
+                      onClick={() => setActiveTab('songs')}
+                    >
+                      View All
+                    </button>
+                  </div>
+                  <div className="recently-added-list">
+                    {recentlyAdded.map((song, index) => (
+                      <SongListItem
+                        key={song.id}
+                        song={song}
+                        index={index}
+                        songs={recentlyAdded}
+                        isActive={playerState.currentSong?.id === song.id}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Most Played Section */}
+              {topPlayedSongs.length > 0 && (
+                <motion.div className="section-container" variants={contentItem}>
+                  <div className="section-header">
+                    <h3 className="section-title">Most Played</h3>
+                  </div>
+                  <div className="recently-added-list">
+                    {topPlayedSongs.map((song, index) => (
+                      <SongListItem
+                        key={song.id}
+                        song={song}
+                        index={index}
+                        songs={topPlayedSongs}
+                        isActive={playerState.currentSong?.id === song.id}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Recently Played Section */}
+              {recentlyPlayed.length > 0 && (
+                <motion.div className="section-container" variants={contentItem}>
+                  <div className="section-header">
+                    <h3 className="section-title">Recently Played</h3>
+                    <button
+                      className="view-all-btn"
+                      onClick={() => routerHistory.push('/tabs/queue')}
+                    >
+                      View All
+                    </button>
+                  </div>
+                  <div className="recently-added-list">
+                    {recentlyPlayed.map((song, index) => (
+                      <SongListItem
+                        key={`${song.id}-history-${index}`}
+                        song={song}
+                        index={index}
+                        songs={recentlyPlayed}
+                        isActive={playerState.currentSong?.id === song.id}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          )}
+        </motion.div>
 
         {activeTab === 'songs' && (
           <div className="songs-section">
@@ -531,15 +546,7 @@ const Library: React.FC = () => {
               />
             ) : (
               <>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                    alignItems: 'center',
-                    marginBottom: '12px'
-                  }}
-                >
+                <div className="songs-toolbar">
                   {!isSelecting ? (
                     <IonButton
                       fill="clear"
@@ -657,15 +664,15 @@ const Library: React.FC = () => {
 
         {activeTab === 'playlists' && (
           <div className="playlists-section">
-            <div style={{ marginBottom: '14px', display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <div className="playlists-toolbar">
               <IonButton
                 onClick={() => openCreatePlaylistModal(false)}
-                style={{ '--background': accentColor.value } as any}
+                style={{ '--background': accentColor.value } as React.CSSProperties & Record<string, string>}
               >
                 <IonIcon icon={add} slot="start" />
                 Create Playlist
               </IonButton>
-              <IonButton fill="clear" onClick={() => routerHistory.push('/playlists')}>
+              <IonButton fill="clear" onClick={() => routerHistory.push('/tabs/playlists')}>
                 Open Playlists
               </IonButton>
             </div>
@@ -690,7 +697,7 @@ const Library: React.FC = () => {
                       key={playlist.id}
                       className="playlist-item"
                       button
-                      routerLink="/playlists"
+                      routerLink="/tabs/playlists"
                     >
                       <IonThumbnail slot="start" className="playlist-thumbnail">
                         {coverArt ? (
@@ -731,30 +738,25 @@ const Library: React.FC = () => {
         buttons={sortActionButtons}
       />
 
-      <IonModal isOpen={showCreatePlaylistModal} onDidDismiss={() => setShowCreatePlaylistModal(false)}>
-        <div style={{ padding: '20px' }}>
-          <h2 style={{ marginTop: 0, marginBottom: '14px' }}>
+      <IonModal className="ember-modal" isOpen={showCreatePlaylistModal} onDidDismiss={() => setShowCreatePlaylistModal(false)}>
+        <div className="ember-modal-content">
+          <h2 className="ember-modal-title">
             {createForSelection ? 'Create Playlist and Add Selection' : 'Create Playlist'}
           </h2>
           <IonInput
+            className="ember-modal-input"
             value={newPlaylistName}
             onIonInput={(event) => handlePlaylistNameInput(event.detail.value)}
             placeholder="Playlist name"
             autofocus
             maxlength={50}
-            style={{
-              marginBottom: '14px',
-              border: '1px solid rgba(255,255,255,0.2)',
-              borderRadius: '10px',
-              padding: '10px'
-            }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && newPlaylistName.trim()) {
                 void handleCreatePlaylist();
               }
             }}
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+          <div className="ember-modal-actions">
             <IonButton fill="clear" onClick={() => setShowCreatePlaylistModal(false)}>
               Cancel
             </IonButton>
@@ -763,7 +765,7 @@ const Library: React.FC = () => {
               onClick={() => {
                 void handleCreatePlaylist();
               }}
-              style={{ '--background': accentColor.value } as any}
+              style={{ '--background': accentColor.value } as React.CSSProperties & Record<string, string>}
             >
               Create
             </IonButton>
@@ -779,9 +781,6 @@ const Library: React.FC = () => {
         position="bottom"
         color="dark"
       />
-
-      {/* Mini Player */}
-      <MiniPlayer />
     </IonPage>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { motion, useDragControls, type PanInfo } from 'framer-motion';
 import { IonButton, IonIcon } from '@ionic/react';
 import {
   play,
@@ -12,17 +13,16 @@ import { useHistory } from 'react-router';
 import { AlbumArt } from './AlbumArt';
 import './MiniPlayer.css';
 
-const SWIPE_THRESHOLD = 60;
-const SWIPE_DEAD_ZONE = 8;
+const DRAG_THRESHOLD = 80;
+const VELOCITY_THRESHOLD = 500;
 
 const MiniPlayer: React.FC = () => {
   const history = useHistory();
   const { state, togglePlay, next, previous, stop } = usePlayer();
   const { accentColor } = useProfile();
-  const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
-  const [isDismissing, setIsDismissing] = useState(false);
-  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const dragControls = useDragControls();
   const suppressClickRef = useRef(false);
+  const [isDismissing, setIsDismissing] = useState(false);
 
   if (!state.currentSong) {
     return null;
@@ -50,80 +50,47 @@ const MiniPlayer: React.FC = () => {
     history.push('/now-playing');
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('.mini-controls')) {
-      return;
-    }
-    dragStart.current = { x: e.clientX, y: e.clientY };
-    e.currentTarget.setPointerCapture(e.pointerId);
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('.mini-controls')) return;
+    dragControls.start(e);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStart.current) return;
-    const dx = e.clientX - dragStart.current.x;
-    const dy = e.clientY - dragStart.current.y;
-    if (Math.abs(dx) > SWIPE_DEAD_ZONE || Math.abs(dy) > SWIPE_DEAD_ZONE) {
-      setDragOffset({ x: dx, y: dy });
-    }
-  };
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    const { x, y } = info.offset;
+    const { x: vx, y: vy } = info.velocity;
+    const absX = Math.abs(x);
+    const absY = Math.abs(y);
 
-  const handlePointerUp = () => {
-    if (!dragStart.current) return;
-    dragStart.current = null;
-
-    if (!dragOffset) return;
-    const { x: dx, y: dy } = dragOffset;
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-
-    if (absY > absX && dy > SWIPE_THRESHOLD) {
+    if (absY > absX && (y > DRAG_THRESHOLD || vy > VELOCITY_THRESHOLD)) {
       suppressClickRef.current = true;
       setIsDismissing(true);
-      setDragOffset({ x: dx, y: dy + 200 });
       setTimeout(() => stop(), 180);
       return;
     }
 
-    if (absX > absY && absX > SWIPE_THRESHOLD) {
+    if (absX > absY && (absX > DRAG_THRESHOLD || Math.abs(vx) > VELOCITY_THRESHOLD)) {
       suppressClickRef.current = true;
-      if (dx < 0) {
+      if (x < 0) {
         next();
       } else {
         previous();
       }
     }
-
-    setDragOffset(null);
   };
 
-  // Drag offset is applied via CSS custom properties (not a raw `transform`) so it
-  // composes with the desktop centering transform instead of overriding it.
-  const dragStyle = (dragOffset
-    ? {
-        '--drag-x': `${dragOffset.x}px`,
-        '--drag-y': `${Math.max(0, dragOffset.y)}px`,
-        opacity: Math.max(0.3, 1 - (Math.abs(dragOffset.x) + Math.abs(dragOffset.y)) / 300),
-        transition: isDismissing ? 'transform 0.18s ease, opacity 0.18s ease' : 'none'
-      }
-    : {
-        '--drag-x': '0px',
-        '--drag-y': '0px',
-        opacity: 1,
-        transition: 'transform 0.2s ease, opacity 0.2s ease'
-      }) as unknown as React.CSSProperties;
-
   return (
-    <div
+    <motion.div
       className="mini-player"
-      style={{
-        background: `linear-gradient(135deg, rgba(20, 20, 25, 0.98) 0%, rgba(30, 30, 35, 0.98) 100%)`,
-        borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-        ...dragStyle
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      initial={{ y: 100, opacity: 0 }}
+      animate={isDismissing ? { y: 200, opacity: 0 } : { y: 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+      drag={!isDismissing}
+      dragListener={false}
+      dragControls={dragControls}
+      dragConstraints={{ top: 0, bottom: 0, left: 0, right: 0 }}
+      dragElastic={0.6}
+      onPointerDown={startDrag}
+      onDragEnd={handleDragEnd}
     >
       {/* Progress Bar */}
       <div className="mini-progress-container">
@@ -139,7 +106,8 @@ const MiniPlayer: React.FC = () => {
       <div className="mini-player-content">
         {/* Album Art */}
         <div
-          className="mini-artwork"
+          className={`mini-artwork ${state.isPlaying ? 'playing' : ''}`}
+          style={{ '--accent-color': accentColor.value } as React.CSSProperties & Record<string, string>}
           onClick={handleNavigate}
         >
           <AlbumArt
@@ -166,37 +134,43 @@ const MiniPlayer: React.FC = () => {
 
         {/* Controls */}
         <div className="mini-controls">
-          <IonButton
-            fill="clear"
-            size="small"
-            onClick={togglePlay}
-            className="mini-play-btn"
-            style={{ color: accentColor.value }}
-          >
-            <IonIcon icon={state.isPlaying ? pause : play} />
-          </IonButton>
+          <motion.div whileTap={{ scale: 0.9 }} style={{ display: 'inline-flex' }}>
+            <IonButton
+              fill="clear"
+              size="small"
+              onClick={togglePlay}
+              className="mini-play-btn"
+              style={{ color: accentColor.value, '--accent-color': accentColor.value } as React.CSSProperties & Record<string, string>}
+            >
+              <IonIcon icon={state.isPlaying ? pause : play} />
+            </IonButton>
+          </motion.div>
 
-          <IonButton
-            fill="clear"
-            size="small"
-            onClick={next}
-            className="mini-skip-btn"
-            style={{ color: accentColor.value }}
-          >
-            <IonIcon icon={playSkipForward} />
-          </IonButton>
+          <motion.div whileTap={{ scale: 0.9 }} style={{ display: 'inline-flex' }}>
+            <IonButton
+              fill="clear"
+              size="small"
+              onClick={next}
+              className="mini-skip-btn"
+              style={{ color: accentColor.value }}
+            >
+              <IonIcon icon={playSkipForward} />
+            </IonButton>
+          </motion.div>
 
-          <IonButton
-            fill="clear"
-            size="small"
-            onClick={handleNavigate}
-            className="mini-expand-btn"
-          >
-            <IonIcon icon={chevronUp} />
-          </IonButton>
+          <motion.div whileTap={{ scale: 0.9 }} style={{ display: 'inline-flex' }}>
+            <IonButton
+              fill="clear"
+              size="small"
+              onClick={handleNavigate}
+              className="mini-expand-btn"
+            >
+              <IonIcon icon={chevronUp} />
+            </IonButton>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

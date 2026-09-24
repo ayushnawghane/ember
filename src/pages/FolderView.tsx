@@ -133,10 +133,10 @@ const FolderView: React.FC = () => {
 
         {/* Folder Statistics */}
         <div className="folder-stats">
-          <IonBadge color="primary">
+          <IonBadge className="folder-stat-badge folder-stat-badge-solid">
             {currentFolder.children.length} folder{currentFolder.children.length !== 1 ? 's' : ''}
           </IonBadge>
-          <IonBadge color="secondary">
+          <IonBadge className="folder-stat-badge">
             {getSongCount(currentFolder)} song{getSongCount(currentFolder) !== 1 ? 's' : ''}
           </IonBadge>
         </div>

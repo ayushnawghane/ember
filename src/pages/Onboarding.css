@@ -1,5 +1,5 @@
 .onboarding-page {
-  --background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+  --background: radial-gradient(ellipse 120% 60% at 50% -10%, #2a1414 0%, transparent 55%), var(--ember-bg);
 }
 
 .onboarding-content {
@@ -36,14 +36,14 @@
 
 .welcome-text {
   text-align: center;
-  color: white;
+  color: var(--ember-text-primary);
 }
 
 .welcome-text h1 {
   font-size: 2.5rem;
   font-weight: 700;
   margin: 0 0 8px 0;
-  background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+  background: var(--ember-gradient-accent);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -51,7 +51,7 @@
 
 .welcome-text p {
   font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ember-text-secondary);
   margin: 0;
 }
 
@@ -62,22 +62,22 @@
 }
 
 .input-label {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--ember-text-secondary);
   font-size: 0.95rem;
   font-weight: 500;
 }
 
 .name-input {
-  --background: rgba(255, 255, 255, 0.08);
-  --color: white;
-  --placeholder-color: rgba(255, 255, 255, 0.4);
+  --background: var(--ember-surface-1);
+  --color: var(--ember-text-primary);
+  --placeholder-color: var(--ember-text-tertiary);
   --border-radius: 16px;
   --padding-start: 20px;
   --padding-end: 20px;
   --padding-top: 16px;
   --padding-bottom: 16px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--ember-border-strong);
   font-size: 1.1rem;
 }
 
@@ -100,21 +100,21 @@
   justify-content: center;
 }
 
-.color-option:hover {
-  transform: scale(1.05);
+.color-option:active {
+  transform: scale(0.95);
 }
 
 .color-option.selected {
   border-color: white;
-  transform: scale(1.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transform: scale(1.08);
+  box-shadow: var(--ember-shadow-md);
 }
 
 .color-check {
   color: white;
   font-size: 1.5rem;
   font-weight: bold;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 .next-button,
@@ -126,14 +126,13 @@
   font-size: 1.1rem;
   text-transform: none;
   letter-spacing: 0.5px;
-  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
-  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--ion-color-primary) 35%, transparent);
+  transition: transform 0.2s var(--ember-ease), box-shadow 0.2s ease;
 }
 
-.next-button:hover,
-.create-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.4);
+.next-button:active,
+.create-button:active {
+  transform: scale(0.98);
 }
 
 .onboarding-actions {
@@ -143,7 +142,7 @@
 }
 
 .back-button {
-  --color: rgba(255, 255, 255, 0.6);
+  --color: var(--ember-text-secondary);
   font-weight: 500;
 }
 

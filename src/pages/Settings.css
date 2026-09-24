@@ -1,5 +1,5 @@
 .settings-page {
-  --background: linear-gradient(180deg, #0a0a0f 0%, #12121a 50%, #0f0f14 100%);
+  --background: radial-gradient(ellipse 120% 50% at 50% -10%, #2a1414 0%, transparent 55%), var(--ember-bg);
 }
 
 .settings-header {
@@ -7,19 +7,19 @@
 }
 
 .settings-header ion-toolbar {
-  --background: rgba(10, 10, 15, 0.8);
+  --background: rgba(10, 6, 6, 0.8);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   --border-width: 0;
 }
 
 .back-icon {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1.4rem;
 }
 
 .header-title {
-  color: white;
+  color: var(--ember-text-primary);
   font-weight: 600;
 }
 
@@ -27,6 +27,7 @@
   --background: transparent;
   --padding-start: 20px;
   --padding-end: 20px;
+  --padding-bottom: var(--tabs-content-bottom-space, 190px);
 }
 
 /* Settings Section */
@@ -35,11 +36,11 @@
 }
 
 .section-label {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--ember-text-tertiary);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 0.1em;
   margin: 24px 0 16px 0;
   padding-left: 4px;
 }
@@ -50,9 +51,10 @@
   align-items: center;
   gap: 16px;
   padding: 24px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--ember-gradient-surface);
+  border-radius: var(--ember-radius-xl);
+  border: 1px solid var(--ember-border-strong);
+  box-shadow: var(--ember-shadow-sm);
 }
 
 .profile-avatar-large {
@@ -66,6 +68,7 @@
   font-size: 1.8rem;
   font-weight: 700;
   flex-shrink: 0;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ion-color-primary) 40%, transparent);
 }
 
 .profile-info {
@@ -73,14 +76,14 @@
 }
 
 .profile-name {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1.4rem;
   font-weight: 700;
   margin: 0 0 4px 0;
 }
 
 .profile-subtitle {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 0.9rem;
   margin: 0;
 }
@@ -88,9 +91,9 @@
 /* Color Picker Card */
 .color-picker-card {
   padding: 20px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--ember-surface-1);
+  border-radius: var(--ember-radius-xl);
+  border: 1px solid var(--ember-border);
   margin-bottom: 12px;
 }
 
@@ -102,12 +105,12 @@
 }
 
 .setting-icon {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ember-text-secondary);
   font-size: 1.3rem;
 }
 
 .setting-title {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1rem;
   font-weight: 600;
 }
@@ -123,27 +126,27 @@
   border-radius: 14px;
   border: 2px solid transparent;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.2s var(--ember-ease), border-color 0.2s ease;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.color-option:hover {
-  transform: scale(1.05);
+.color-option:active {
+  transform: scale(0.94);
 }
 
 .color-option.active {
   border-color: white;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--ember-shadow-sm);
 }
 
 .color-check {
   color: white;
   font-size: 1.2rem;
   font-weight: bold;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 /* Equalizer */
@@ -158,20 +161,21 @@
 .eq-preset-chip {
   flex-shrink: 0;
   padding: 8px 14px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  border: 1px solid var(--ember-border-strong);
+  background: var(--ember-surface-2);
+  color: var(--ember-text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .eq-preset-chip.active {
   color: white;
   border-color: transparent;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ion-color-primary) 40%, transparent);
 }
 
 .eq-bands {
@@ -187,7 +191,7 @@
 }
 
 .eq-band-label {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-tertiary);
   font-size: 0.75rem;
   font-weight: 600;
   width: 44px;
@@ -196,14 +200,14 @@
 
 .eq-band-range {
   flex: 1;
-  --bar-background: rgba(255, 255, 255, 0.1);
+  --bar-background: var(--ember-surface-2);
   --bar-height: 4px;
   --knob-size: 16px;
   padding: 0;
 }
 
 .eq-band-value {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ember-text-secondary);
   font-size: 0.75rem;
   font-weight: 600;
   width: 32px;
@@ -220,10 +224,10 @@
   width: 100%;
   margin-top: 16px;
   padding: 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--ember-radius-sm);
+  border: 1px solid var(--ember-border);
   background: transparent;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ember-text-secondary);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -235,49 +239,41 @@
 
 /* Settings Items */
 .settings-item {
-  --background: rgba(255, 255, 255, 0.03);
-  --border-color: rgba(255, 255, 255, 0.06);
+  --background: var(--ember-surface-1);
+  --border-color: var(--ember-border);
   --padding-start: 16px;
   --padding-end: 16px;
   --min-height: 72px;
   margin: 8px 0;
-  border-radius: 16px;
+  border-radius: var(--ember-radius-md);
   --border-radius: 16px;
   --border-width: 1px;
   --border-style: solid;
 }
 
-.settings-item:hover {
-  --background: rgba(255, 255, 255, 0.05);
-}
-
 .item-icon {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 1.4rem;
   margin-right: 8px;
 }
 
 .settings-item ion-label h3 {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 4px 0;
 }
 
 .settings-item ion-label p {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 0.85rem;
   margin: 0;
 }
 
 /* Danger Items */
 .settings-item.danger {
-  --background: rgba(244, 63, 94, 0.05);
-  --border-color: rgba(244, 63, 94, 0.15);
-}
-
-.settings-item.danger:hover {
-  --background: rgba(244, 63, 94, 0.08);
+  --background: rgba(244, 63, 94, 0.06);
+  --border-color: rgba(244, 63, 94, 0.2);
 }
 
 .item-icon.danger {
@@ -290,8 +286,8 @@
 
 /* Toggle Styling */
 ion-toggle {
-  --background: rgba(255, 255, 255, 0.1);
-  --background-checked: var(--ion-color-primary, #F97316);
+  --background: var(--ember-surface-2);
+  --background-checked: var(--ion-color-primary);
   --handle-background: white;
   --handle-background-checked: white;
   width: 48px;
@@ -309,24 +305,23 @@ ion-toggle {
 }
 
 .app-tagline {
-  color: white;
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0 0 8px 0;
-  background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+  background: var(--ember-gradient-accent);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .app-copyright {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--ember-text-tertiary);
   font-size: 0.9rem;
   margin: 0;
 }
 
 .app-developer-credit {
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--ember-text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   margin: 10px 0 0 0;
@@ -339,17 +334,17 @@ ion-toggle {
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
   }
-  
+
   .profile-card {
     padding: 20px;
   }
-  
+
   .profile-avatar-large {
     width: 60px;
     height: 60px;
     font-size: 1.5rem;
   }
-  
+
   .profile-name {
     font-size: 1.2rem;
   }
@@ -360,7 +355,7 @@ ion-toggle {
     --padding-start: 15%;
     --padding-end: 15%;
   }
-  
+
   .color-grid {
     max-width: 400px;
   }

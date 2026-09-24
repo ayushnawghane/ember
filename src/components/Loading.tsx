@@ -13,7 +13,7 @@ export const Loading: React.FC<LoadingProps> = ({ message = 'Loading...', fullSc
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    background: 'linear-gradient(135deg, #0a0a0f 0%, #12121a 100%)'
+    background: 'radial-gradient(ellipse 120% 60% at 50% -10%, #2a1414 0%, transparent 55%), #0a0606'
   } : {
     display: 'flex',
     flexDirection: 'column',
@@ -27,13 +27,13 @@ export const Loading: React.FC<LoadingProps> = ({ message = 'Loading...', fullSc
       <IonSpinner
         name="crescent"
         style={{
-          color: '#8B5CF6',
+          color: '#FF3B5C',
           width: '48px',
           height: '48px',
           marginBottom: '16px'
         }}
       />
-      <IonText style={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.95rem' }}>
+      <IonText style={{ color: 'rgba(255, 245, 245, 0.64)', fontSize: '0.95rem' }}>
         {message}
       </IonText>
     </div>

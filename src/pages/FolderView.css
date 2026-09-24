@@ -1,5 +1,5 @@
 .folder-view-page {
-  --background: linear-gradient(180deg, #0a0a0f 0%, #12121a 100%);
+  --background: radial-gradient(ellipse 120% 50% at 50% -10%, #2a1414 0%, transparent 55%), var(--ember-bg);
 }
 
 .folder-header {
@@ -7,18 +7,18 @@
 }
 
 .folder-header ion-toolbar {
-  --background: rgba(10, 10, 15, 0.8);
+  --background: rgba(10, 6, 6, 0.8);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
 
 .back-icon {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1.4rem;
 }
 
 .header-title {
-  color: white;
+  color: var(--ember-text-primary);
   font-weight: 600;
 }
 
@@ -33,27 +33,27 @@
   gap: 4px;
   padding: 16px;
   margin: 0 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
+  background: var(--ember-surface-1);
+  border: 1px solid var(--ember-border);
+  border-radius: var(--ember-radius-md);
   overflow-x: auto;
   white-space: nowrap;
   -webkit-overflow-scrolling: touch;
 }
 
 .breadcrumb-item {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ember-text-secondary);
   font-size: 0.9rem;
   cursor: pointer;
-  transition: color 0.2s ease;
 }
 
-.breadcrumb-item:hover {
-  color: white;
+.breadcrumb-item:active {
+  color: var(--ember-accent-bright);
 }
 
 .breadcrumb-separator {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--ember-text-tertiary);
   margin: 0 4px;
 }
 
@@ -65,13 +65,26 @@
   margin: 16px 0;
 }
 
+.folder-stat-badge {
+  background: var(--ember-surface-2);
+  color: var(--ember-text-secondary);
+  border: 1px solid var(--ember-border);
+  font-weight: 600;
+}
+
+.folder-stat-badge-solid {
+  background: var(--ember-gradient-accent);
+  color: white;
+  border-color: transparent;
+}
+
 /* Section Title */
 .section-title {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.08em;
   margin: 24px 16px 12px 16px;
 }
 
@@ -84,19 +97,13 @@
 
 .folder-item,
 .song-item {
-  --background: rgba(255, 255, 255, 0.04);
-  --border-color: transparent;
+  --background: var(--ember-surface-1);
+  --border-color: var(--ember-border);
   --padding-start: 16px;
   --padding-end: 16px;
   --min-height: 64px;
   margin: 4px 8px;
-  border-radius: 12px;
-  transition: all 0.2s ease;
-}
-
-.folder-item:hover,
-.song-item:hover {
-  --background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--ember-radius-md);
 }
 
 .folder-icon {
@@ -122,20 +129,20 @@
 }
 
 .folder-name {
-  color: white !important;
+  color: var(--ember-text-primary) !important;
   font-size: 1rem !important;
   font-weight: 600 !important;
   margin: 0 0 2px 0 !important;
 }
 
 .folder-count {
-  color: rgba(255, 255, 255, 0.5) !important;
+  color: var(--ember-text-tertiary) !important;
   font-size: 0.8rem !important;
   margin: 0 !important;
 }
 
 .folder-arrow {
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--ember-text-tertiary);
   font-size: 1.2rem;
 }
 
@@ -165,7 +172,7 @@
 }
 
 .song-title {
-  color: white !important;
+  color: var(--ember-text-primary) !important;
   font-size: 0.95rem !important;
   font-weight: 600 !important;
   margin: 0 0 2px 0 !important;
@@ -175,7 +182,7 @@
 }
 
 .song-artist {
-  color: rgba(255, 255, 255, 0.5) !important;
+  color: var(--ember-text-tertiary) !important;
   font-size: 0.8rem !important;
   margin: 0 !important;
 }
@@ -192,18 +199,18 @@
 
 .empty-icon {
   font-size: 4rem;
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--ember-border-strong);
   margin-bottom: 20px;
 }
 
 .empty-folder h3 {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1.3rem;
   margin: 0 0 8px 0;
 }
 
 .empty-folder p {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 0.95rem;
   margin: 0;
 }

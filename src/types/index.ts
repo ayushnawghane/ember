@@ -74,6 +74,9 @@ export type ColorOption = {
 };
 
 export const ACCENT_COLORS: ColorOption[] = [
+  // Ember Red is first: it's the new default theme, not just an option.
+  { name: 'Ember Red', value: '#FF3B5C', gradient: 'linear-gradient(135deg, #FF3B5C 0%, #FF7A8A 100%)' },
+  { name: 'Volt Gold', value: '#F5B400', gradient: 'linear-gradient(135deg, #F5B400 0%, #FFD54F 100%)' },
   { name: 'Aurora Purple', value: '#8B5CF6', gradient: 'linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%)' },
   { name: 'Ocean Blue', value: '#3B82F6', gradient: 'linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%)' },
   { name: 'Sunset Orange', value: '#F97316', gradient: 'linear-gradient(135deg, #F97316 0%, #FB923C 100%)' },

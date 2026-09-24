@@ -7,13 +7,10 @@ import { LibraryProvider } from '@/contexts/LibraryContext';
 import { PlayerProvider } from '@/contexts/PlayerContext';
 import { ErrorBoundary, Loading } from '@/components';
 import Onboarding from '@/pages/Onboarding';
-import Library from '@/pages/Library';
-import Playlists from '@/pages/Playlists';
 import NowPlaying from '@/pages/NowPlaying';
 import Scan from '@/pages/Scan';
-import Queue from '@/pages/Queue';
 import FolderView from '@/pages/FolderView';
-import Settings from '@/pages/Settings';
+import MainTabs from '@/MainTabs';
 import { initializeApp } from '@/utils/capacitor';
 import { fastNavAnimation } from '@/styles/navAnimation';
 
@@ -45,15 +42,20 @@ const AppContent = () => {
     <IonReactRouter>
       <IonRouterOutlet>
         <Route exact path="/onboarding" component={Onboarding} />
-        <Route exact path="/library" component={Library} />
-        <Route exact path="/playlists" component={Playlists} />
         <Route exact path="/now-playing" component={NowPlaying} />
         <Route exact path="/scan" component={Scan} />
-        <Route exact path="/queue" component={Queue} />
         <Route exact path="/folders" component={FolderView} />
-        <Route exact path="/settings" component={Settings} />
+        <Route path="/tabs" component={MainTabs} />
+        {/* Pre-tabs-restructure paths (old bookmarks/history) still resolve. */}
+        <Route exact path="/library"><Redirect to="/tabs/library" /></Route>
+        <Route exact path="/playlists"><Redirect to="/tabs/playlists" /></Route>
+        <Route exact path="/queue"><Redirect to="/tabs/queue" /></Route>
+        <Route exact path="/settings"><Redirect to="/tabs/settings" /></Route>
         <Route exact path="/">
-          <Redirect to={hasProfile ? "/library" : "/onboarding"} />
+          <Redirect to={hasProfile ? "/tabs/library" : "/onboarding"} />
+        </Route>
+        <Route>
+          <Redirect to={hasProfile ? "/tabs/library" : "/onboarding"} />
         </Route>
       </IonRouterOutlet>
     </IonReactRouter>

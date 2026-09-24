@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { IonIcon, IonActionSheet, IonToast, IonAlert } from '@ionic/react';
 import {
   play,
@@ -15,6 +16,7 @@ import { AlbumArt } from './AlbumArt';
 import { useProfile } from '@/contexts/ProfileContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useLibrary } from '@/contexts/LibraryContext';
+import './SongListItem.css';
 
 interface SongListItemProps {
   song: Song;
@@ -130,7 +132,11 @@ export const SongListItem: React.FC<SongListItemProps> = ({
 
   return (
     <>
-      <div
+      <motion.div
+        className={`song-row ${isActive && !isSelecting ? 'active' : ''} ${isSelecting && isSelected ? 'selected' : ''}`}
+        style={{ '--accent-color': accentColor.value } as React.CSSProperties}
+        whileTap={{ scale: 0.98 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 32 }}
         onClick={handleClick}
         onContextMenu={handleLongPress}
         onTouchStart={(e) => {
@@ -142,88 +148,30 @@ export const SongListItem: React.FC<SongListItemProps> = ({
           e.currentTarget.addEventListener('touchend', clearTimer, { once: true });
           e.currentTarget.addEventListener('touchmove', clearTimer, { once: true });
         }}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          padding: '12px 16px',
-          borderRadius: '12px',
-          background: isSelecting
-            ? (isSelected ? `${accentColor.value}22` : 'rgba(255, 255, 255, 0.03)')
-            : (isActive ? `${accentColor.value}1A` : 'transparent'),
-          cursor: 'pointer',
-          transition: 'all 0.2s ease',
-          marginBottom: '4px',
-          userSelect: 'none'
-        }}
-        onMouseEnter={(e) => {
-          if (!isActive && !isSelecting) {
-            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isActive && !isSelecting) {
-            e.currentTarget.style.background = 'transparent';
-          }
-        }}
       >
         {isSelecting && (
           <IonIcon
             icon={isSelected ? checkmarkCircle : ellipseOutline}
-            style={{
-              fontSize: '1.3rem',
-              color: isSelected ? accentColor.value : 'rgba(255, 255, 255, 0.45)',
-              marginRight: '10px'
-            }}
+            className={`song-row-select-icon ${isSelected ? 'selected' : ''}`}
           />
         )}
 
         <AlbumArt src={song.coverArt} size="small" />
 
-        <div style={{ flex: 1, marginLeft: '12px', overflow: 'hidden' }}>
-          <div style={{
-            fontSize: '0.95rem',
-            fontWeight: 600,
-            color: 'white',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            marginBottom: '2px'
-          }}>
-            {song.title}
-          </div>
-          <div style={{
-            fontSize: '0.8rem',
-            color: 'rgba(255, 255, 255, 0.5)',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis'
-          }}>
-            {song.artist} - {song.album}
-          </div>
+        <div className="song-row-info">
+          <div className="song-row-title">{song.title}</div>
+          <div className="song-row-subtitle">{song.artist} - {song.album}</div>
         </div>
 
         {!isSelecting && state.queue.some(s => s.id === song.id) && state.currentSong?.id !== song.id && (
-          <IonIcon
-            icon={list}
-            style={{
-              fontSize: '1rem',
-              color: accentColor.value,
-              marginRight: '8px',
-              opacity: 0.7
-            }}
-          />
+          <IonIcon icon={list} className="song-row-queue-icon" />
         )}
 
         <IonIcon
           icon={play}
-          style={{
-            fontSize: '1.3rem',
-            color: accentColor.value,
-            opacity: isSelecting ? 0 : (isActive ? 1 : 0),
-            transition: 'opacity 0.2s ease'
-          }}
+          className={`song-row-play-icon ${!isSelecting && isActive ? 'visible' : ''}`}
         />
-      </div>
+      </motion.div>
 
       <IonActionSheet
         isOpen={!isSelecting && showActionSheet}

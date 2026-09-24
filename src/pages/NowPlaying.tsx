@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import {
   IonPage,
   IonContent,
@@ -34,6 +35,8 @@ import { getLyricsForSong, type LyricLine } from '@/services/lyricsService';
 import { extractDominantColor, buildAccentGradient } from '@/services/colorExtractionService';
 import { getWaveform } from '@/services/waveformService';
 import { WaveformSeekBar } from '@/components';
+import { TapScale } from '@/utils/motion';
+import { contentStagger, contentItem } from '@/utils/motionVariants';
 import type { ColorOption } from '@/types';
 import './NowPlaying.css';
 
@@ -77,6 +80,16 @@ const NowPlaying: React.FC = () => {
     const secs = remainingSec % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   })();
+
+  // Swipe-down-to-dismiss: drag the whole screen down past a threshold (or flick
+  // it fast enough) to go back, matching the gesture from Apple Music/Spotify.
+  const dragY = useMotionValue(0);
+  const dragOpacity = useTransform(dragY, [0, 280], [1, 0.4]);
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    if (info.offset.y > 120 || info.velocity.y > 650) {
+      history.goBack();
+    }
+  };
 
   useEffect(() => {
     setCurrentTime(state.currentTime);
@@ -196,7 +209,7 @@ const NowPlaying: React.FC = () => {
         <IonContent className="now-playing-content">
           <div className="no-song">
             <IonText>No song playing</IonText>
-            <IonButton routerLink="/library">Go to Library</IonButton>
+            <IonButton routerLink="/tabs/library">Go to Library</IonButton>
           </div>
         </IonContent>
       </IonPage>
@@ -215,130 +228,186 @@ const NowPlaying: React.FC = () => {
         }}
       />
       
+      {/* Ambient Glow — soft bloom of the active accent color, for a cinematic feel */}
+      <div
+        className="ambient-glow"
+        style={{
+          background: `radial-gradient(ellipse 70% 55% at 50% 28%, ${activeAccent.value}59 0%, ${activeAccent.value}00 70%)`
+        }}
+      />
+
       {/* Dark Gradient Overlay */}
       <div className="gradient-overlay" />
-      
+
+      {/* Subtle grain texture to break up the flat gradient */}
+      <div className="grain-overlay" />
+
       <IonContent className="now-playing-content" fullscreen>
-        {/* Header */}
-        <div className="now-playing-header">
-          <IonButton fill="clear" onClick={() => history.goBack()} className="header-btn">
-            <IonIcon icon={chevronDown} />
-          </IonButton>
-          <div className="header-right">
-            <IonButton
-              fill="clear"
-              className={`header-btn ${sleepTimerActive ? 'active' : ''}`}
-              style={{ '--accent-color': activeAccent.value } as any}
-              onClick={() => setShowSleepTimerSheet(true)}
-            >
-              <IonIcon icon={moon} />
-              {sleepTimerRemainingLabel && (
-                <span className="timer-badge">{sleepTimerRemainingLabel}</span>
-              )}
-            </IonButton>
-            <IonButton
-              fill="clear"
-              className="header-btn"
-              onClick={() => state.currentSong && void toggleFavorite(state.currentSong.id)}
-            >
-              <IonIcon icon={heart} style={{ color: isLiked ? activeAccent.value : 'white' }} />
-            </IonButton>
-          </div>
-        </div>
-
-        {/* Floating Action Buttons - Right Side */}
-        <div className="floating-actions">
-          <IonButton
-            fill="clear"
-            onClick={toggleShuffle}
-            className={`floating-btn ${state.shuffle ? 'active' : ''}`}
-            style={{ '--accent-color': activeAccent.value } as any}
-          >
-            <IonIcon icon={shuffle} />
-          </IonButton>
-          <IonButton
-            fill="clear"
-            onClick={toggleRepeat}
-            className={`floating-btn ${state.repeat !== 'none' ? 'active' : ''}`}
-            style={{ '--accent-color': activeAccent.value } as any}
-          >
-            <IonIcon icon={state.repeat === 'one' ? repeat : repeatOutline} />
-          </IonButton>
-          <IonButton
-            fill="clear"
-            className={`floating-btn ${lyrics && lyrics !== 'loading' ? 'active' : ''}`}
-            style={{ '--accent-color': activeAccent.value } as any}
-            onClick={handleOpenLyrics}
-          >
-            <IonIcon icon={documentTextOutline} />
-          </IonButton>
-          <IonButton fill="clear" className="floating-btn" onClick={() => void handleShare()}>
-            <IonIcon icon={share} />
-          </IonButton>
-          <IonButton fill="clear" routerLink="/queue" className="floating-btn queue-btn">
-            <IonIcon icon={list} />
-            {state.queue.length > state.queueIndex + 1 && (
-              <span className="queue-badge">{state.queue.length - state.queueIndex - 1}</span>
-            )}
-          </IonButton>
-        </div>
-
-        {/* Bottom Controls Section */}
-        <div className="bottom-controls">
-          {/* Song Info */}
-          <div className="song-info-container">
-            <h1 className="song-title">{state.currentSong.title}</h1>
-            <p className="song-artist">{state.currentSong.artist}</p>
-          </div>
-
-          {/* Waveform Seek Bar */}
-          <div className="progress-container">
-            <WaveformSeekBar
-              peaks={waveformPeaks}
-              duration={state.duration}
-              currentTime={currentTime}
-              accentColor={activeAccent.value}
-              onSeek={(time) => {
-                seek(time);
-                setCurrentTime(time);
-              }}
-            />
-            <div className="time-display">
-              <IonText className="current-time">{formatTime(currentTime)}</IonText>
-              <IonText className="total-time">{formatTime(state.duration)}</IonText>
+        <motion.div
+          className="now-playing-drag-surface"
+          style={{ y: dragY, opacity: dragOpacity }}
+          drag="y"
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 0.55 }}
+          onDragEnd={handleDragEnd}
+          variants={contentStagger}
+          initial="hidden"
+          animate="visible"
+        >
+          {/* Header */}
+          <motion.div className="now-playing-header" variants={contentItem}>
+            <TapScale>
+              <IonButton fill="clear" onClick={() => history.goBack()} className="header-btn">
+                <IonIcon icon={chevronDown} />
+              </IonButton>
+            </TapScale>
+            <div className="header-right">
+              <TapScale>
+                <IonButton
+                  fill="clear"
+                  className={`header-btn ${sleepTimerActive ? 'active' : ''}`}
+                  style={{ '--accent-color': activeAccent.value } as any}
+                  onClick={() => setShowSleepTimerSheet(true)}
+                >
+                  <IonIcon icon={moon} />
+                  {sleepTimerRemainingLabel && (
+                    <span className="timer-badge">{sleepTimerRemainingLabel}</span>
+                  )}
+                </IonButton>
+              </TapScale>
+              <TapScale>
+                <IonButton
+                  fill="clear"
+                  className="header-btn"
+                  onClick={() => state.currentSong && void toggleFavorite(state.currentSong.id)}
+                >
+                  <motion.div animate={isLiked ? { scale: [1, 1.35, 1] } : { scale: 1 }} transition={{ duration: 0.35 }}>
+                    <IonIcon icon={heart} style={{ color: isLiked ? activeAccent.value : 'white' }} />
+                  </motion.div>
+                </IonButton>
+              </TapScale>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Main Controls */}
-          <div className="main-controls">
-            <IonButton
-              fill="clear"
-              onClick={previous}
-              className="control-btn skip-btn"
-              style={{ color: activeAccent.value }}
-            >
-              <IonIcon icon={playSkipBack} />
-            </IonButton>
+          {/* Floating Action Buttons - Right Side */}
+          <motion.div className="floating-actions" variants={contentItem}>
+            <TapScale>
+              <IonButton
+                fill="clear"
+                onClick={toggleShuffle}
+                className={`floating-btn ${state.shuffle ? 'active' : ''}`}
+                style={{ '--accent-color': activeAccent.value } as any}
+              >
+                <IonIcon icon={shuffle} />
+              </IonButton>
+            </TapScale>
+            <TapScale>
+              <IonButton
+                fill="clear"
+                onClick={toggleRepeat}
+                className={`floating-btn ${state.repeat !== 'none' ? 'active' : ''}`}
+                style={{ '--accent-color': activeAccent.value } as any}
+              >
+                <IonIcon icon={state.repeat === 'one' ? repeat : repeatOutline} />
+              </IonButton>
+            </TapScale>
+            <TapScale>
+              <IonButton
+                fill="clear"
+                className={`floating-btn ${lyrics && lyrics !== 'loading' ? 'active' : ''}`}
+                style={{ '--accent-color': activeAccent.value } as any}
+                onClick={handleOpenLyrics}
+              >
+                <IonIcon icon={documentTextOutline} />
+              </IonButton>
+            </TapScale>
+            <TapScale>
+              <IonButton fill="clear" className="floating-btn" onClick={() => void handleShare()}>
+                <IonIcon icon={share} />
+              </IonButton>
+            </TapScale>
+            <TapScale>
+              <IonButton fill="clear" routerLink="/tabs/queue" className="floating-btn queue-btn">
+                <IonIcon icon={list} />
+                {state.queue.length > state.queueIndex + 1 && (
+                  <span className="queue-badge">{state.queue.length - state.queueIndex - 1}</span>
+                )}
+              </IonButton>
+            </TapScale>
+          </motion.div>
 
-            <IonButton
-              fill="solid"
-              onClick={togglePlay}
-              className="play-btn"
-              style={{ '--background': activeAccent.value }}
-            >
-              <IonIcon icon={state.isPlaying ? pause : play} />
-            </IonButton>
+          {/* Bottom Controls Section */}
+          <motion.div className="bottom-controls" variants={contentItem}>
+            {/* Song Info */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={state.currentSong.id}
+                className="song-info-container"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+              >
+                <h1 className="song-title">{state.currentSong.title}</h1>
+                <p className="song-artist">{state.currentSong.artist}</p>
+              </motion.div>
+            </AnimatePresence>
 
-            <IonButton
-              fill="clear"
-              onClick={next}
-              className="control-btn skip-btn"
-              style={{ color: activeAccent.value }}
-            >
-              <IonIcon icon={playSkipForward} />
-            </IonButton>
-          </div>
-        </div>
+            {/* Waveform Seek Bar */}
+            <div className="progress-container">
+              <WaveformSeekBar
+                peaks={waveformPeaks}
+                duration={state.duration}
+                currentTime={currentTime}
+                accentColor={activeAccent.value}
+                onSeek={(time) => {
+                  seek(time);
+                  setCurrentTime(time);
+                }}
+              />
+              <div className="time-display">
+                <IonText className="current-time">{formatTime(currentTime)}</IonText>
+                <IonText className="total-time">{formatTime(state.duration)}</IonText>
+              </div>
+            </div>
+
+            {/* Main Controls */}
+            <div className="main-controls">
+              <TapScale>
+                <IonButton
+                  fill="clear"
+                  onClick={previous}
+                  className="control-btn skip-btn"
+                  style={{ color: activeAccent.value }}
+                >
+                  <IonIcon icon={playSkipBack} />
+                </IonButton>
+              </TapScale>
+
+              <TapScale>
+                <IonButton
+                  fill="solid"
+                  onClick={togglePlay}
+                  className="play-btn"
+                  style={{ '--background': activeAccent.value, '--accent-color': activeAccent.value } as any}
+                >
+                  <IonIcon icon={state.isPlaying ? pause : play} />
+                </IonButton>
+              </TapScale>
+
+              <TapScale>
+                <IonButton
+                  fill="clear"
+                  onClick={next}
+                  className="control-btn skip-btn"
+                  style={{ color: activeAccent.value }}
+                >
+                  <IonIcon icon={playSkipForward} />
+                </IonButton>
+              </TapScale>
+            </div>
+          </motion.div>
+        </motion.div>
       </IonContent>
 
       <IonToast

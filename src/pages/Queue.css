@@ -1,5 +1,5 @@
 .queue-page {
-  --background: linear-gradient(180deg, #0a0a0f 0%, #12121a 100%);
+  --background: radial-gradient(ellipse 120% 50% at 50% -10%, #2a1414 0%, transparent 55%), var(--ember-bg);
 }
 
 .queue-header {
@@ -7,37 +7,39 @@
 }
 
 .queue-header ion-toolbar {
-  --background: rgba(10, 10, 15, 0.8);
+  --background: rgba(10, 6, 6, 0.8);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
 
 .back-icon {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1.4rem;
 }
 
 .header-title {
-  color: white;
+  color: var(--ember-text-primary);
   font-weight: 600;
 }
 
 .clear-btn {
-  --color: rgba(255, 255, 255, 0.6);
+  --color: var(--ember-text-secondary);
 }
 
 .queue-content {
   --background: transparent;
   --padding-start: 0;
   --padding-end: 0;
+  --padding-bottom: var(--tabs-content-bottom-space, 190px);
 }
 
 /* Tab Switcher */
 .tab-switcher {
   display: flex;
   margin: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
+  background: var(--ember-surface-1);
+  border: 1px solid var(--ember-border);
+  border-radius: var(--ember-radius-md);
   padding: 4px;
   gap: 4px;
 }
@@ -48,20 +50,21 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 11px 16px;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.95rem;
+  color: var(--ember-text-secondary);
+  font-size: 0.92rem;
   font-weight: 500;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.25s var(--ember-ease), color 0.25s var(--ember-ease);
 }
 
 .tab-btn.active {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--ember-gradient-accent);
   color: white;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ion-color-primary) 40%, transparent);
 }
 
 .tab-btn ion-icon {
@@ -70,11 +73,11 @@
 
 /* Section Titles */
 .section-title {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.08em;
   margin: 24px 16px 12px 16px;
 }
 
@@ -88,9 +91,10 @@
   align-items: center;
   padding: 16px;
   margin: 0 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--ember-gradient-surface);
+  border-radius: var(--ember-radius-lg);
+  border: 1px solid var(--ember-border-strong);
+  box-shadow: var(--ember-shadow-sm);
 }
 
 .song-thumbnail {
@@ -125,7 +129,7 @@
 }
 
 .song-title {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 4px 0;
@@ -135,7 +139,7 @@
 }
 
 .song-artist {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 0.85rem;
   margin: 0;
   white-space: nowrap;
@@ -154,7 +158,7 @@
 
 .bar {
   width: 3px;
-  background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  background: var(--ember-gradient-accent);
   border-radius: 2px;
   animation: soundBars 1.2s ease-in-out infinite;
 }
@@ -193,22 +197,23 @@
 .queue-item,
 .history-item {
   --background: transparent;
-  --border-color: rgba(255, 255, 255, 0.05);
+  --border-color: var(--ember-border);
   --padding-start: 12px;
   --padding-end: 8px;
   --min-height: 64px;
   margin: 4px 8px;
-  border-radius: 12px;
-  transition: all 0.2s ease;
+  border-radius: var(--ember-radius-md);
 }
 
-.queue-item:hover,
-.history-item:hover {
-  --background: rgba(255, 255, 255, 0.03);
+@media (hover: hover) {
+  .queue-item:hover,
+  .history-item:hover {
+    --background: var(--ember-surface-1);
+  }
 }
 
 .drag-handle {
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--ember-text-tertiary);
   font-size: 1.2rem;
   cursor: grab;
   padding: 8px;
@@ -273,15 +278,15 @@
     --padding-start: 20%;
     --padding-end: 20%;
   }
-  
+
   .current-song-card {
     margin: 0 20%;
   }
-  
+
   .tab-switcher {
     margin: 16px 20%;
   }
-  
+
   .section-title {
     margin-left: 20%;
     margin-right: 20%;

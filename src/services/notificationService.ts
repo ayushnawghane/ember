@@ -118,7 +118,7 @@ class NotificationService {
       void this.registerNativeActionListeners();
       return;
     }
-    this.maybeRegisterLocalActionTypes();
+    void this.maybeRegisterLocalActionTypes();
   }
 
   private async showNativeMediaControls(config: MediaNotificationConfig) {
@@ -398,7 +398,7 @@ class NotificationService {
     if (!this.localNotificationsInitialized) {
       await this.initializeLocalNotifications();
     }
-    this.maybeRegisterLocalActionTypes();
+    await this.maybeRegisterLocalActionTypes();
 
     if (!this.LocalNotifications || !this.localNotificationsInitialized) return;
 
@@ -409,7 +409,7 @@ class NotificationService {
           title: config.song.title,
           body: this.buildNotificationBody(config),
           largeBody: this.buildNotificationLargeBody(config),
-          iconColor: '#8B5CF6',
+          iconColor: '#FF3B5C',
           ongoing: true,
           autoCancel: false,
           sound: undefined,
@@ -427,13 +427,16 @@ class NotificationService {
     }
   }
 
-  private maybeRegisterLocalActionTypes() {
+  private async maybeRegisterLocalActionTypes() {
+    if (Capacitor.getPlatform() === 'web') {
+      return;
+    }
     if (!this.LocalNotifications || !this.localNotificationsInitialized || this.localActionsRegistered) {
       return;
     }
 
     try {
-      this.LocalNotifications.registerActionTypes({
+      await this.LocalNotifications.registerActionTypes({
         types: [
           {
             id: 'media-controls-playing',
@@ -497,7 +500,7 @@ class NotificationService {
       });
 
       this.localActionsRegistered = true;
-      this.LocalNotifications.addListener('localNotificationActionPerformed', (notification: { actionId: string }) => {
+      await this.LocalNotifications.addListener('localNotificationActionPerformed', (notification: { actionId: string }) => {
         switch (notification.actionId) {
           case 'play-pause':
             this.callbacks.onPlayPause?.();

@@ -1,0 +1,80 @@
+.song-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--ember-radius-md, 16px);
+  cursor: pointer;
+  margin-bottom: 4px;
+  user-select: none;
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+@media (hover: hover) {
+  .song-row:not(.active):not(.selected):hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.song-row.active {
+  background: color-mix(in srgb, var(--accent-color, var(--ion-color-primary)) 14%, transparent);
+}
+
+.song-row.selected {
+  background: color-mix(in srgb, var(--accent-color, var(--ion-color-primary)) 22%, transparent);
+}
+
+.song-row-select-icon {
+  font-size: 1.3rem;
+  margin-right: 10px;
+  color: rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.song-row-select-icon.selected {
+  color: var(--accent-color, var(--ion-color-primary));
+}
+
+.song-row-info {
+  flex: 1;
+  margin-left: 12px;
+  overflow: hidden;
+}
+
+.song-row-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ember-text-primary, #fff5f5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.song-row-subtitle {
+  font-size: 0.8rem;
+  color: var(--ember-text-secondary, rgba(255, 245, 245, 0.64));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-row-queue-icon {
+  font-size: 1rem;
+  color: var(--accent-color, var(--ion-color-primary));
+  margin-right: 8px;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.song-row-play-icon {
+  font-size: 1.3rem;
+  color: var(--accent-color, var(--ion-color-primary));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  flex-shrink: 0;
+}
+
+.song-row-play-icon.visible {
+  opacity: 1;
+}

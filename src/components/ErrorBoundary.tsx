@@ -46,11 +46,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           minHeight: '100vh',
           padding: '24px',
           textAlign: 'center',
-          background: 'linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)'
+          background: 'radial-gradient(ellipse 120% 60% at 50% -10%, #2a1414 0%, transparent 55%), #0a0606'
         }}>
           <IonIcon icon={warning} style={{ fontSize: '4rem', color: '#F43F5E', marginBottom: '20px' }} />
-          <h2 style={{ color: 'white', margin: '0 0 12px 0' }}>Something went wrong</h2>
-          <p style={{ color: 'rgba(255, 255, 255, 0.6)', margin: '0 0 24px 0', maxWidth: '400px' }}>
+          <h2 style={{ color: '#fff5f5', margin: '0 0 12px 0' }}>Something went wrong</h2>
+          <p style={{ color: 'rgba(255, 245, 245, 0.64)', margin: '0 0 24px 0', maxWidth: '400px' }}>
             {this.state.error?.message || 'An unexpected error occurred'}
           </p>
           <button
@@ -62,12 +62,12 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               padding: '12px 24px',
               borderRadius: '12px',
               border: 'none',
-              background: 'linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%)',
+              background: 'linear-gradient(135deg, #FF3B5C 0%, #FF7A8A 100%)',
               color: 'white',
               fontSize: '1rem',
               fontWeight: 600,
               cursor: 'pointer',
-              boxShadow: '0 4px 20px rgba(139, 92, 246, 0.4)'
+              boxShadow: '0 4px 20px rgba(255, 59, 92, 0.4)'
             }}
           >
             <IonIcon icon={refresh} />

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   IonPage,
   IonContent,
@@ -28,6 +29,7 @@ import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { decodeBase64ToUtf8 } from '@/utils/encoding';
+import { contentStagger, contentItem } from '@/utils/motionVariants';
 import type { Playlist, Song } from '@/types';
 import './Playlists.css';
 
@@ -270,56 +272,53 @@ const Playlists: React.FC = () => {
             <p>Create your first playlist to organize your music</p>
           </div>
         ) : (
-          <IonList className="playlists-list">
+          <motion.div className="playlist-grid" initial="hidden" animate="visible" variants={contentStagger}>
             {playlists.map(playlist => {
               const playlistSongs = getPlaylistSongs(playlist.id);
               const playlistCover = playlistSongs.find((song) => !!song.coverArt)?.coverArt;
               const totalDuration = playlistSongs.reduce((acc, song) => acc + song.duration, 0);
-              
+
               return (
-                <IonItem
+                <motion.div
                   key={playlist.id}
-                  className="playlist-card"
-                  button
+                  className="playlist-tile"
+                  variants={contentItem}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => setSelectedPlaylist(playlist)}
                 >
-                  <IonThumbnail slot="start" className="playlist-thumbnail-large">
-                    {playlistCover ? (
-                      <img src={playlistCover} alt={playlist.name} />
-                    ) : (
-                      <div className="playlist-cover-default" style={{ background: accentColor.gradient }}>
-                        <IonIcon icon={musicalNote} />
-                      </div>
-                    )}
-                  </IonThumbnail>
-                  <IonLabel className="playlist-details">
-                    <h3 className="playlist-title">{playlist.name}</h3>
-                    <p className="playlist-meta">
-                      {playlistSongs.length} songs • {formatDuration(totalDuration)}
-                    </p>
-                  </IonLabel>
-                  <IonButton
-                    fill="clear"
-                    slot="end"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handlePlayPlaylist(playlist);
+                  <div
+                    className="playlist-tile-art"
+                    style={{
+                      backgroundImage: playlistCover ? `url(${playlistCover})` : accentColor.gradient
                     }}
-                    disabled={playlistSongs.length === 0}
-                    className="play-playlist-btn"
                   >
-                    <IonIcon icon={play} />
-                  </IonButton>
-                </IonItem>
+                    {!playlistCover && <IonIcon icon={musicalNote} className="playlist-tile-fallback-icon" />}
+                    <div className="playlist-tile-overlay" />
+                    <button
+                      className="playlist-tile-play-btn"
+                      disabled={playlistSongs.length === 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePlayPlaylist(playlist);
+                      }}
+                    >
+                      <IonIcon icon={play} />
+                    </button>
+                  </div>
+                  <h3 className="playlist-tile-title">{playlist.name}</h3>
+                  <p className="playlist-tile-meta">
+                    {playlistSongs.length} songs • {formatDuration(totalDuration)}
+                  </p>
+                </motion.div>
               );
             })}
-          </IonList>
+          </motion.div>
         )}
 
-        <IonFab vertical="bottom" horizontal="end" slot="fixed">
+        <IonFab vertical="bottom" horizontal="end" slot="fixed" className="create-playlist-fab">
           <IonFabButton
             onClick={() => setShowCreateModal(true)}
-            style={{ '--background': accentColor.value } as any}
+            style={{ '--background': accentColor.value } as React.CSSProperties & Record<string, string>}
           >
             <IonIcon icon={add} />
           </IonFabButton>
@@ -352,7 +351,7 @@ const Playlists: React.FC = () => {
               <IonButton
                 onClick={handleCreatePlaylist}
                 disabled={!newPlaylistName.trim()}
-                style={{ '--background': accentColor.value } as any}
+                style={{ '--background': accentColor.value } as React.CSSProperties & Record<string, string>}
               >
                 Create
               </IonButton>

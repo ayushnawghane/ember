@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   IonPage,
   IonContent,
@@ -31,6 +32,7 @@ import { useHistory } from 'react-router';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { EmptyState } from '@/components';
+import { contentStagger, contentItem } from '@/utils/motionVariants';
 import './Queue.css';
 
 const Queue: React.FC = () => {
@@ -104,37 +106,38 @@ const Queue: React.FC = () => {
       </IonHeader>
 
       <IonContent className="queue-content">
-        {/* Tab Switcher */}
-        <div className="tab-switcher">
-          <button
-            className={`tab-btn ${activeTab === 'queue' ? 'active' : ''}`}
-            onClick={() => setActiveTab('queue')}
-          >
-            <IonIcon icon={list} />
-            <span>Queue ({upcomingSongs.length})</span>
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
-            onClick={() => setActiveTab('history')}
-          >
-            <IonIcon icon={time} />
-            <span>History</span>
-          </button>
-        </div>
+        <motion.div initial="hidden" animate="visible" variants={contentStagger}>
+          {/* Tab Switcher */}
+          <motion.div className="tab-switcher" variants={contentItem}>
+            <button
+              className={`tab-btn ${activeTab === 'queue' ? 'active' : ''}`}
+              onClick={() => setActiveTab('queue')}
+            >
+              <IonIcon icon={list} />
+              <span>Queue ({upcomingSongs.length})</span>
+            </button>
+            <button
+              className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
+              onClick={() => setActiveTab('history')}
+            >
+              <IonIcon icon={time} />
+              <span>History</span>
+            </button>
+          </motion.div>
 
-        {activeTab === 'queue' && (
+          {activeTab === 'queue' && (
           <>
             {/* Now Playing Section */}
             {currentSong && (
-              <div className="now-playing-section">
+              <motion.div className="now-playing-section" variants={contentItem}>
                 <h3 className="section-title">Now Playing</h3>
                 <div className="current-song-card">
                   <IonThumbnail className="song-thumbnail">
                     {currentSong.coverArt ? (
                       <img src={currentSong.coverArt} alt={currentSong.title} />
                     ) : (
-                      <div 
-                        className="default-cover" 
+                      <div
+                        className="default-cover"
                         style={{ background: accentColor.gradient }}
                       >
                         <IonIcon icon={musicalNote} />
@@ -151,13 +154,13 @@ const Queue: React.FC = () => {
                     <div className="bar"></div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             )}
 
             {/* Up Next Section */}
-            <div className="up-next-section">
+            <motion.div className="up-next-section" variants={contentItem}>
               <h3 className="section-title">Up Next</h3>
-              
+
               {upcomingSongs.length === 0 ? (
                 <EmptyState
                   icon={list}
@@ -221,12 +224,12 @@ const Queue: React.FC = () => {
                   </IonReorderGroup>
                 </IonList>
               )}
-            </div>
+            </motion.div>
           </>
         )}
 
         {activeTab === 'history' && (
-          <div className="history-section">
+          <motion.div className="history-section" variants={contentItem}>
             {playHistory.length === 0 ? (
               <EmptyState
                 icon={time}
@@ -236,7 +239,7 @@ const Queue: React.FC = () => {
             ) : (
               <IonList className="history-list">
                 {playHistory.map((song, index) => (
-                  <IonItem 
+                  <IonItem
                     key={`${song.id}-history-${index}`}
                     className="history-item"
                     button
@@ -246,8 +249,8 @@ const Queue: React.FC = () => {
                       {song.coverArt ? (
                         <img src={song.coverArt} alt={song.title} />
                       ) : (
-                        <div 
-                          className="default-cover-small" 
+                        <div
+                          className="default-cover-small"
                           style={{ background: accentColor.gradient }}
                         >
                           <IonIcon icon={musicalNote} />
@@ -260,8 +263,8 @@ const Queue: React.FC = () => {
                       <p className="song-artist">{song.artist}</p>
                     </IonLabel>
 
-                    <IonIcon 
-                      icon={play} 
+                    <IonIcon
+                      icon={play}
                       slot="end"
                       style={{ color: accentColor.value }}
                     />
@@ -269,8 +272,9 @@ const Queue: React.FC = () => {
                 ))}
               </IonList>
             )}
-          </div>
+          </motion.div>
         )}
+        </motion.div>
 
         {/* Clear Queue Alert */}
         <IonAlert

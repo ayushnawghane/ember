@@ -15,7 +15,7 @@ const Onboarding: React.FC = () => {
   const handleCreateProfile = async () => {
     if (name.trim()) {
       await createProfile(name.trim(), selectedColor);
-      history.replace('/library');
+      history.replace('/tabs/library');
     }
   };
 
@@ -48,7 +48,7 @@ const Onboarding: React.FC = () => {
                 onClick={() => setStep(2)}
                 disabled={!canProceed}
                 className="next-button"
-                style={{ '--background': selectedColor } as any}
+                style={{ '--background': selectedColor } as React.CSSProperties & Record<string, string>}
               >
                 Continue
               </IonButton>
@@ -90,7 +90,7 @@ const Onboarding: React.FC = () => {
                   expand="block"
                   onClick={handleCreateProfile}
                   className="create-button"
-                  style={{ '--background': selectedColor } as any}
+                  style={{ '--background': selectedColor } as React.CSSProperties & Record<string, string>}
                 >
                   Start Listening
                 </IonButton>

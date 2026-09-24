@@ -1,5 +1,5 @@
 .playlists-page {
-  --background: linear-gradient(180deg, #0a0a0f 0%, #12121a 100%);
+  --background: radial-gradient(ellipse 120% 50% at 50% -10%, #2a1414 0%, transparent 55%), var(--ember-bg);
 }
 
 .playlists-header {
@@ -7,7 +7,7 @@
 }
 
 .playlists-toolbar {
-  --background: rgba(10, 10, 15, 0.8);
+  --background: rgba(10, 6, 6, 0.8);
   --padding-start: 12px;
   --padding-end: 12px;
   --padding-top: max(8px, var(--ion-safe-area-top, env(safe-area-inset-top)));
@@ -18,17 +18,19 @@
 }
 
 .back-icon {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1.4rem;
 }
 
 .header-title {
-  color: white;
+  color: var(--ember-text-primary);
   font-weight: 600;
 }
 
 .playlists-content {
   --background: transparent;
+  --padding-start: 16px;
+  --padding-end: 16px;
 }
 
 .empty-state {
@@ -42,92 +44,113 @@
 
 .empty-icon {
   font-size: 4rem;
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--ember-border-strong);
   margin-bottom: 20px;
 }
 
 .empty-state h3 {
-  color: white;
+  color: var(--ember-text-primary);
   font-size: 1.3rem;
   margin: 0 0 8px 0;
 }
 
 .empty-state p {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
   font-size: 0.95rem;
   margin: 0;
 }
 
-.playlists-list {
-  background: transparent;
-  padding: 8px;
+/* Gradient tile grid, matching the reference "Featured Playlists" layout */
+.playlist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 12px 0 var(--tabs-content-bottom-space, 190px) 0;
 }
 
-.playlist-card {
-  --background: rgba(255, 255, 255, 0.04);
-  --border-color: transparent;
-  --padding-start: 16px;
-  --padding-end: 16px;
-  --min-height: 88px;
-  margin: 8px;
-  border-radius: 16px;
-  transition: all 0.2s ease;
+.playlist-tile {
+  cursor: pointer;
 }
 
-.playlist-card:hover {
-  --background: rgba(255, 255, 255, 0.08);
-}
-
-.playlist-thumbnail-large {
-  --size: 64px;
-  border-radius: 12px;
+.playlist-tile-art {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--ember-radius-lg);
   overflow: hidden;
-}
-
-.playlist-thumbnail-large img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.playlist-cover-default {
-  width: 100%;
-  height: 100%;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--ember-border);
+  box-shadow: var(--ember-shadow-md);
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 10px;
+}
+
+.playlist-tile-fallback-icon {
+  font-size: 2.2rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.playlist-tile-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 3, 4, 0.75) 0%, transparent 55%);
+}
+
+.playlist-tile-play-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--ember-gradient-accent);
   color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ion-color-primary) 50%, transparent);
 }
 
-.playlist-cover-default ion-icon {
-  font-size: 1.6rem;
+.playlist-tile-play-btn:disabled {
+  opacity: 0.4;
 }
 
-.playlist-details {
-  margin: 0 16px;
+.playlist-tile-title {
+  color: var(--ember-text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.playlist-title {
-  color: white !important;
-  font-size: 1.1rem !important;
-  font-weight: 600 !important;
-  margin: 0 0 4px 0 !important;
+.playlist-tile-meta {
+  color: var(--ember-text-tertiary);
+  font-size: 0.78rem;
+  margin: 0;
 }
 
-.playlist-meta {
-  color: rgba(255, 255, 255, 0.5) !important;
-  font-size: 0.85rem !important;
-  margin: 0 !important;
+/* Default Ionic FAB offset would sit under the floating mini player + tab
+   bar cluster now that MiniPlayer persists on every tab — raise it clear. */
+.create-playlist-fab {
+  margin-bottom: var(--tabs-content-bottom-space, 190px);
 }
 
-.play-playlist-btn {
-  --color: white;
-  --padding-start: 12px;
-  --padding-end: 12px;
+@media (min-width: 560px) {
+  .playlist-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
-.play-playlist-btn ion-icon {
-  font-size: 1.4rem;
+@media (min-width: 900px) {
+  .playlist-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .create-playlist-modal {
@@ -135,29 +158,30 @@
 }
 
 .modal-content {
-  background: #1a1a24;
+  background: var(--ember-surface-1);
   padding: 24px;
-  border-radius: 20px;
+  border-radius: var(--ember-radius-lg);
   margin: 16px;
+  border: 1px solid var(--ember-border);
 }
 
 .modal-content h2 {
-  color: white;
+  color: var(--ember-text-primary);
   margin: 0 0 20px 0;
   font-size: 1.3rem;
 }
 
 .playlist-name-input {
-  --background: rgba(255, 255, 255, 0.06);
-  --color: white;
-  --placeholder-color: rgba(255, 255, 255, 0.4);
+  --background: var(--ember-surface-2);
+  --color: var(--ember-text-primary);
+  --placeholder-color: var(--ember-text-tertiary);
   --border-radius: 12px;
   --padding-start: 16px;
   --padding-end: 16px;
   --padding-top: 14px;
   --padding-bottom: 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--ember-border-strong);
   margin-bottom: 20px;
 }
 
@@ -177,14 +201,14 @@
   justify-content: space-between;
   padding: 16px;
   padding-top: max(16px, calc(var(--ion-safe-area-top, env(safe-area-inset-top)) + 8px));
-  background: rgba(10, 10, 15, 0.9);
+  background: rgba(10, 6, 6, 0.9);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--ember-border);
 }
 
 .playlist-detail-header ion-title {
-  color: white;
+  color: var(--ember-text-primary);
   font-weight: 600;
 }
 
@@ -194,7 +218,7 @@
   align-items: center;
   justify-content: center;
   padding: 60px 24px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ember-text-secondary);
 }
 
 .empty-playlist ion-icon {
