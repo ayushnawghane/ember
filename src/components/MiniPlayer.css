@@ -8,6 +8,8 @@
   -webkit-backdrop-filter: blur(20px);
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+  touch-action: none;
+  transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
 }
 
 .mini-progress-container {
@@ -131,7 +133,7 @@
   .mini-player {
     max-width: 600px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% + var(--drag-x, 0px))) translateY(var(--drag-y, 0px));
     border-radius: 16px 16px 0 0;
   }
   

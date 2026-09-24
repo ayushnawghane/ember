@@ -150,6 +150,11 @@ class StorageService {
     await this.storage.set('playCounts', counts);
   }
 
+  async setPlayCounts(counts: Record<string, number>): Promise<void> {
+    await this.init();
+    await this.storage.set('playCounts', counts);
+  }
+
   async getEqualizerSettings(): Promise<EqualizerSettings | null> {
     await this.init();
     return await this.storage.get('equalizerSettings');
@@ -158,6 +163,17 @@ class StorageService {
   async setEqualizerSettings(settings: EqualizerSettings): Promise<void> {
     await this.init();
     await this.storage.set('equalizerSettings', settings);
+  }
+
+  async getNormalizationEnabled(): Promise<boolean> {
+    await this.init();
+    const value = await this.storage.get('normalizationEnabled');
+    return value === true;
+  }
+
+  async setNormalizationEnabled(enabled: boolean): Promise<void> {
+    await this.init();
+    await this.storage.set('normalizationEnabled', enabled);
   }
 
   async getPlayerState(): Promise<any> {

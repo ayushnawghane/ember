@@ -28,6 +28,9 @@ export interface FolderScannerPlugin {
   listAudioFiles(options: { directoryUri: string }): Promise<FolderScannerListResult>;
   persistDirectoryAccess(options: { directoryUri: string }): Promise<FolderScannerPermissionResult>;
   preparePlaybackSource(options: { source: string }): Promise<FolderScannerPlaybackSourceResult>;
+  // Queries the device's MediaStore for every audio file, no folder selection needed.
+  // Requires READ_MEDIA_AUDIO (Android 13+) / READ_EXTERNAL_STORAGE (older) at runtime.
+  queryAllDeviceAudio(): Promise<FolderScannerListResult>;
 }
 
 export const FolderScanner = registerPlugin<FolderScannerPlugin>('FolderScanner');

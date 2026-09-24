@@ -1,10 +1,25 @@
 export interface WaveformResult {
   peaks: number[]; // normalized 0-1 values
   isReal: boolean;
+  rms: number | null; // 0-1 linear RMS amplitude of the real decoded track; null when using the generated fallback
 }
 
 const BAR_COUNT = 60;
 const waveformCache = new Map<string, WaveformResult>();
+
+// Target loudness for volume normalization, expressed as dBFS RMS (a reasonably
+// "normal" level for typical pop/rock masters). Real ReplayGain uses a more
+// involved perceptual loudness model (EBU R128); this simple RMS-based approach
+// is a lightweight approximation that's good enough to stop obvious volume jumps.
+const TARGET_RMS_DBFS = -18;
+const MAX_GAIN_ADJUST_DB = 12;
+
+export function rmsToGainDb(rms: number): number {
+  if (rms <= 0) return MAX_GAIN_ADJUST_DB;
+  const trackDbfs = 20 * Math.log10(rms);
+  const gainDb = TARGET_RMS_DBFS - trackDbfs;
+  return Math.max(-MAX_GAIN_ADJUST_DB, Math.min(MAX_GAIN_ADJUST_DB, gainDb));
+}
 
 // Deterministic pseudo-waveform seeded from the song id, so the same song
 // always renders the same shape even though it isn't derived from real audio.
@@ -29,7 +44,12 @@ function seededPeaks(seed: string, count: number): number[] {
   return peaks;
 }
 
-async function decodeRealPeaks(audioUrl: string, barCount: number): Promise<number[] | null> {
+interface RealAudioAnalysis {
+  peaks: number[];
+  rms: number;
+}
+
+async function decodeRealAudioAnalysis(audioUrl: string, barCount: number): Promise<RealAudioAnalysis | null> {
   let audioContext: AudioContext | null = null;
   try {
     const response = await fetch(audioUrl);
@@ -47,19 +67,29 @@ async function decodeRealPeaks(audioUrl: string, barCount: number): Promise<numb
 
     const rawPeaks: number[] = [];
     let maxPeak = 0;
+    let sumSquares = 0;
+    let sampleCount = 0;
+
     for (let i = 0; i < barCount; i++) {
       const start = i * blockSize;
       let sum = 0;
       for (let j = 0; j < blockSize; j++) {
-        sum += Math.abs(channelData[start + j] || 0);
+        const sample = channelData[start + j] || 0;
+        sum += Math.abs(sample);
+        sumSquares += sample * sample;
+        sampleCount++;
       }
       const avg = sum / blockSize;
       rawPeaks.push(avg);
       if (avg > maxPeak) maxPeak = avg;
     }
 
-    if (maxPeak <= 0) return null;
-    return rawPeaks.map((p) => Math.min(1, Math.max(0.06, p / maxPeak)));
+    if (maxPeak <= 0 || sampleCount === 0) return null;
+
+    return {
+      peaks: rawPeaks.map((p) => Math.min(1, Math.max(0.06, p / maxPeak))),
+      rms: Math.sqrt(sumSquares / sampleCount)
+    };
   } catch (error) {
     console.warn('Falling back to a generated waveform (real decode failed):', error);
     return null;
@@ -72,11 +102,11 @@ export async function getWaveform(songId: string, audioUrl: string | null): Prom
   const cached = waveformCache.get(songId);
   if (cached) return cached;
 
-  const realPeaks = audioUrl ? await decodeRealPeaks(audioUrl, BAR_COUNT) : null;
+  const analysis = audioUrl ? await decodeRealAudioAnalysis(audioUrl, BAR_COUNT) : null;
 
-  const result: WaveformResult = realPeaks
-    ? { peaks: realPeaks, isReal: true }
-    : { peaks: seededPeaks(songId, BAR_COUNT), isReal: false };
+  const result: WaveformResult = analysis
+    ? { peaks: analysis.peaks, isReal: true, rms: analysis.rms }
+    : { peaks: seededPeaks(songId, BAR_COUNT), isReal: false, rms: null };
 
   waveformCache.set(songId, result);
   return result;

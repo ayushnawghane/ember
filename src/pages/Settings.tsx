@@ -11,6 +11,7 @@ import {
   IonLabel,
   IonToggle,
   IonAlert,
+  IonToast,
   IonRange
 } from '@ionic/react';
 import {
@@ -22,12 +23,22 @@ import {
   informationCircle,
   pulseOutline,
   refreshOutline,
-  colorWandOutline
+  colorWandOutline,
+  volumeMediumOutline,
+  downloadOutline,
+  cloudUploadOutline
 } from 'ionicons/icons';
 import { useHistory } from 'react-router';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { useProfile } from '@/contexts/ProfileContext';
+import { useLibrary } from '@/contexts/LibraryContext';
 import { storageService } from '@/services/storage';
 import { equalizerService, BAND_FREQUENCIES, EQUALIZER_PRESETS } from '@/services/equalizerService';
+import { buildLibraryBackup, isValidLibraryBackup, applyLibraryBackup, type LibraryBackup, type ImportMode } from '@/services/libraryBackupService';
+import { decodeBase64ToUtf8 } from '@/utils/encoding';
 import { ACCENT_COLORS } from '@/types';
 import type { EqualizerSettings } from '@/types';
 import './Settings.css';
@@ -37,13 +48,22 @@ const formatBandFrequency = (hz: number): string => (hz >= 1000 ? `${hz / 1000}k
 const Settings: React.FC = () => {
   const history = useHistory();
   const { profile, updateProfile, accentColor } = useProfile();
+  const { refreshLibrary } = useLibrary();
   const [showResetAlert, setShowResetAlert] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
   const [notifications, setNotifications] = useState(true);
   const [equalizer, setEqualizer] = useState<EqualizerSettings>(equalizerService.getSettings());
+  const [normalizationEnabled, setNormalizationEnabled] = useState(equalizerService.isNormalizationEnabled());
+  const [dataMessage, setDataMessage] = useState<string | null>(null);
+  const [pendingImportBackup, setPendingImportBackup] = useState<LibraryBackup | null>(null);
 
   useEffect(() => {
     const unsubscribe = equalizerService.subscribe(setEqualizer);
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = equalizerService.subscribeNormalization(setNormalizationEnabled);
     return unsubscribe;
   }, []);
 
@@ -61,6 +81,90 @@ const Settings: React.FC = () => {
     await storageService.clearAll();
     localStorage.clear();
     window.location.href = '/';
+  };
+
+  const handleExportLibrary = async () => {
+    setDataMessage(null);
+    try {
+      const backup = await buildLibraryBackup();
+      const content = JSON.stringify(backup, null, 2);
+      const dateStamp = new Date(backup.exportedAt).toISOString().slice(0, 10);
+      const fileName = `aura-library-backup-${dateStamp}.json`;
+
+      if (Capacitor.isNativePlatform()) {
+        await Filesystem.writeFile({
+          path: fileName,
+          data: content,
+          directory: Directory.Cache,
+          encoding: Encoding.UTF8
+        });
+        const { uri } = await Filesystem.getUri({ path: fileName, directory: Directory.Cache });
+        await Share.share({ title: 'Aura Library Backup', url: uri });
+      } else {
+        const blob = new Blob([content], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = fileName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.toLowerCase().includes('cancel')) {
+        return;
+      }
+      console.error('Error exporting library:', error);
+      setDataMessage('Unable to export library. Please try again.');
+    }
+  };
+
+  const handleImportLibrary = async () => {
+    setDataMessage(null);
+    try {
+      const result = await FilePicker.pickFiles({ limit: 1, readData: true });
+      const file = result.files[0];
+      if (!file) return;
+
+      let content: string | null = null;
+      if (file.data) {
+        content = decodeBase64ToUtf8(file.data);
+      } else if (file.blob) {
+        content = await file.blob.text();
+      } else if (file.path) {
+        const read = await Filesystem.readFile({ path: file.path, encoding: Encoding.UTF8 });
+        content = typeof read.data === 'string' ? read.data : null;
+      }
+
+      if (!content) {
+        setDataMessage('Unable to read the selected file.');
+        return;
+      }
+
+      const parsed: unknown = JSON.parse(content);
+      if (!isValidLibraryBackup(parsed)) {
+        setDataMessage('That file doesn\'t look like a valid Aura library backup.');
+        return;
+      }
+
+      setPendingImportBackup(parsed);
+    } catch (error) {
+      console.error('Error importing library:', error);
+      setDataMessage('Unable to import that file. Please try again.');
+    }
+  };
+
+  const handleConfirmImport = (mode: ImportMode) => {
+    const backup = pendingImportBackup;
+    if (!backup) return;
+    setPendingImportBackup(null);
+
+    void (async () => {
+      const { songCount, playlistCount } = await applyLibraryBackup(backup, mode);
+      await refreshLibrary();
+      setDataMessage(`Imported ${songCount} song(s) and ${playlistCount} playlist(s).`);
+    })();
   };
 
   return (
@@ -206,6 +310,19 @@ const Settings: React.FC = () => {
               </>
             )}
           </div>
+
+          <IonItem className="settings-item">
+            <IonIcon icon={volumeMediumOutline} slot="start" className="item-icon" />
+            <IonLabel>
+              <h3>Volume Normalization</h3>
+              <p>Even out loudness differences between songs</p>
+            </IonLabel>
+            <IonToggle
+              checked={normalizationEnabled}
+              onIonChange={(e) => void equalizerService.setNormalizationEnabled(e.detail.checked)}
+              slot="end"
+            />
+          </IonItem>
         </div>
 
         {/* Preferences Section */}
@@ -229,8 +346,32 @@ const Settings: React.FC = () => {
         {/* Data Section */}
         <div className="settings-section">
           <h3 className="section-label">Data</h3>
-          
-          <IonItem 
+
+          <IonItem
+            className="settings-item"
+            button
+            onClick={() => void handleExportLibrary()}
+          >
+            <IonIcon icon={downloadOutline} slot="start" className="item-icon" />
+            <IonLabel>
+              <h3>Export Library</h3>
+              <p>Back up songs, playlists, and favorites as a JSON file</p>
+            </IonLabel>
+          </IonItem>
+
+          <IonItem
+            className="settings-item"
+            button
+            onClick={() => void handleImportLibrary()}
+          >
+            <IonIcon icon={cloudUploadOutline} slot="start" className="item-icon" />
+            <IonLabel>
+              <h3>Import Library</h3>
+              <p>Restore from a previously exported backup</p>
+            </IonLabel>
+          </IonItem>
+
+          <IonItem
             className="settings-item danger"
             button
             onClick={() => setShowResetAlert(true)}
@@ -279,6 +420,32 @@ const Settings: React.FC = () => {
               handler: handleReset
             }
           ]}
+        />
+
+        {/* Import Mode Alert */}
+        <IonAlert
+          isOpen={!!pendingImportBackup}
+          onDidDismiss={() => setPendingImportBackup(null)}
+          header="Import Library"
+          message={
+            pendingImportBackup
+              ? `This backup has ${pendingImportBackup.songs.length} song(s) and ${pendingImportBackup.playlists.length} playlist(s). Merge with your current library, or replace it entirely?`
+              : ''
+          }
+          buttons={[
+            { text: 'Cancel', role: 'cancel' },
+            { text: 'Merge', handler: () => handleConfirmImport('merge') },
+            { text: 'Replace', role: 'destructive', handler: () => handleConfirmImport('replace') }
+          ]}
+        />
+
+        <IonToast
+          isOpen={!!dataMessage}
+          onDidDismiss={() => setDataMessage(null)}
+          message={dataMessage || ''}
+          duration={2800}
+          position="bottom"
+          color="dark"
         />
       </IonContent>
     </IonPage>

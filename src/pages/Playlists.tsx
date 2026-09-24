@@ -27,6 +27,7 @@ import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { useLibrary } from '@/contexts/LibraryContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
+import { decodeBase64ToUtf8 } from '@/utils/encoding';
 import type { Playlist, Song } from '@/types';
 import './Playlists.css';
 
@@ -71,15 +72,6 @@ const matchSongForLine = (line: string, songs: Song[]): Song | undefined => {
   const lineBaseName = getBaseName(trimmedLine);
   if (!lineBaseName) return undefined;
   return songs.find((song) => getBaseName(song.path) === lineBaseName);
-};
-
-const decodeBase64ToUtf8 = (base64: string): string => {
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder('utf-8').decode(bytes);
 };
 
 const Playlists: React.FC = () => {

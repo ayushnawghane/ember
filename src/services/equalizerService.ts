@@ -27,9 +27,13 @@ class EqualizerService {
   private audioContext: AudioContext | null = null;
   private sourceNode: MediaElementAudioSourceNode | null = null;
   private filters: BiquadFilterNode[] = [];
+  private normalizationGainNode: GainNode | null = null;
   private attachedElement: HTMLAudioElement | null = null;
   private settings: EqualizerSettings = { ...defaultSettings, bands: [...defaultSettings.bands] };
   private listeners: Set<(settings: EqualizerSettings) => void> = new Set();
+  private normalizationEnabled = false;
+  private normalizationListeners: Set<(enabled: boolean) => void> = new Set();
+  private currentTrackGainDb = 0;
 
   async init() {
     try {
@@ -40,8 +44,15 @@ class EqualizerService {
     } catch (error) {
       console.warn('Failed to load equalizer settings:', error);
     }
+    try {
+      this.normalizationEnabled = await storageService.getNormalizationEnabled();
+    } catch (error) {
+      console.warn('Failed to load normalization setting:', error);
+    }
     this.applyBandsToFilters();
+    this.applyNormalizationGain();
     this.notify();
+    this.notifyNormalization();
   }
 
   subscribe(listener: (settings: EqualizerSettings) => void): () => void {
@@ -53,6 +64,16 @@ class EqualizerService {
   private notify() {
     const snapshot = this.getSettings();
     this.listeners.forEach((listener) => listener(snapshot));
+  }
+
+  subscribeNormalization(listener: (enabled: boolean) => void): () => void {
+    this.normalizationListeners.add(listener);
+    listener(this.normalizationEnabled);
+    return () => this.normalizationListeners.delete(listener);
+  }
+
+  private notifyNormalization() {
+    this.normalizationListeners.forEach((listener) => listener(this.normalizationEnabled));
   }
 
   // Hook the shared <audio> element into a Web Audio graph once so per-band
@@ -87,9 +108,16 @@ class EqualizerService {
         node.connect(filter);
         node = filter;
       }
-      node.connect(this.audioContext.destination);
+
+      // Normalization gain sits after the EQ, before the final output. It shares
+      // this graph because only one MediaElementAudioSourceNode can ever be
+      // attached to a given <audio> element for its lifetime.
+      this.normalizationGainNode = this.audioContext.createGain();
+      node.connect(this.normalizationGainNode);
+      this.normalizationGainNode.connect(this.audioContext.destination);
 
       this.applyBandsToFilters();
+      this.applyNormalizationGain();
     } catch (error) {
       console.warn('Failed to initialize equalizer audio graph:', error);
     }
@@ -100,6 +128,35 @@ class EqualizerService {
     this.filters.forEach((filter, index) => {
       filter.gain.value = this.settings.enabled ? (this.settings.bands[index] ?? 0) : 0;
     });
+  }
+
+  private applyNormalizationGain() {
+    if (!this.normalizationGainNode) return;
+    const gainDb = this.normalizationEnabled ? this.currentTrackGainDb : 0;
+    this.normalizationGainNode.gain.value = Math.pow(10, gainDb / 20);
+  }
+
+  async setNormalizationEnabled(enabled: boolean) {
+    this.normalizationEnabled = enabled;
+    this.applyNormalizationGain();
+    this.notifyNormalization();
+    try {
+      await storageService.setNormalizationEnabled(enabled);
+    } catch (error) {
+      console.warn('Failed to save normalization setting:', error);
+    }
+    void this.resumeContextIfNeeded();
+  }
+
+  isNormalizationEnabled(): boolean {
+    return this.normalizationEnabled;
+  }
+
+  // Called by the player when a new track starts, with a gain (in dB) computed
+  // from that track's analyzed loudness. Pass 0 to reset (e.g. analysis unavailable).
+  setTrackGain(gainDb: number) {
+    this.currentTrackGainDb = gainDb;
+    this.applyNormalizationGain();
   }
 
   private async resumeContextIfNeeded() {

@@ -7,6 +7,7 @@ interface PlayerContextType {
   playSong: (song: Song) => void;
   playQueue: (songs: Song[], startIndex?: number) => void;
   togglePlay: () => void;
+  stop: () => void;
   seek: (time: number) => void;
   setVolume: (volume: number) => void;
   next: () => void;
@@ -66,6 +67,10 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
   const togglePlay = () => {
     audioPlayerService.togglePlay();
+  };
+
+  const stop = () => {
+    audioPlayerService.stop();
   };
 
   const seek = (time: number) => {
@@ -153,6 +158,7 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       playSong,
       playQueue,
       togglePlay,
+      stop,
       seek,
       setVolume,
       next,

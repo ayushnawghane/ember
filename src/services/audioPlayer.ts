@@ -6,6 +6,7 @@ import { mediaSessionService } from './mediaSessionService';
 import { notificationService } from './notificationService';
 import { equalizerService } from './equalizerService';
 import { storageService } from './storage';
+import { getWaveform, rmsToGainDb } from './waveformService';
 
 class AudioPlayerService {
   private audio: HTMLAudioElement | null = null;
@@ -151,6 +152,9 @@ class AudioPlayerService {
     this.state.duration = 0;
     this.lastPlaybackSecond = -1;
     this.releaseActiveObjectUrl();
+    // Reset to unity gain immediately so the previous track's normalization
+    // doesn't briefly carry over while this track's loudness is analyzed.
+    equalizerService.setTrackGain(0);
 
     try {
       await this.ensureAndroidPlaybackPermission();
@@ -158,15 +162,36 @@ class AudioPlayerService {
       const playbackPath = await this.prepareAndroidPlaybackSource(normalizedSong.path);
       await this.tryPlaySongSources(this.resolvePlayableSources(playbackPath));
       this.state.isPlaying = true;
-      
+
       // Update media session and notification
       this.updateMediaControls();
-      
+
       this.notifyListeners();
+      void this.applyNormalizationForCurrentSong(normalizedSong);
     } catch (error) {
       console.error('Error playing song:', error);
       this.state.isPlaying = false;
       this.notifyListeners();
+    }
+  }
+
+  // Analyzes the track's loudness (reusing the waveform decode) and applies a
+  // corrective gain, if normalization is enabled. Runs after playback has
+  // already started so it never delays the start of a song.
+  private async applyNormalizationForCurrentSong(song: Song) {
+    if (!equalizerService.isNormalizationEnabled()) {
+      return;
+    }
+
+    try {
+      const result = await getWaveform(song.id, this.getCurrentAudioSrc());
+      // Bail if the user has since skipped to a different song.
+      if (this.state.currentSong?.id !== song.id) {
+        return;
+      }
+      equalizerService.setTrackGain(result.rms !== null ? rmsToGainDb(result.rms) : 0);
+    } catch (error) {
+      console.warn('Failed to analyze track loudness for normalization:', error);
     }
   }
 
@@ -557,6 +582,21 @@ class AudioPlayerService {
     } else {
       this.play();
     }
+  }
+
+  // Fully stop playback and clear the current song (e.g. swiping away the mini player).
+  stop() {
+    if (this.audio) {
+      this.audio.pause();
+    }
+    this.releaseActiveObjectUrl();
+    this.state.isPlaying = false;
+    this.state.currentSong = null;
+    this.state.currentTime = 0;
+    this.state.duration = 0;
+    mediaSessionService.clearMetadata();
+    void notificationService.hideMediaNotification();
+    this.notifyListeners();
   }
 
   seek(time: number) {

@@ -518,6 +518,33 @@ class FileScannerService {
   cancelScan() {
     this.scanCancelled = true;
   }
+
+  // Queries the OS media index for every audio file on the device (Android only) —
+  // no folder selection needed. Used to silently pick up newly downloaded songs
+  // without the user having to re-run the manual folder scan.
+  async scanAllDeviceAudio(): Promise<Song[]> {
+    if (Capacitor.getPlatform() !== 'android') {
+      return [];
+    }
+
+    try {
+      const result = await FolderScanner.queryAllDeviceAudio();
+      const songs: Song[] = [];
+      for (const file of result.files || []) {
+        const filePath = file.path || file.uri;
+        if (!filePath) continue;
+        try {
+          songs.push(this.mapAndroidFileToSong(file, filePath));
+        } catch (error) {
+          console.error(`Error parsing ${filePath}:`, error);
+        }
+      }
+      return songs;
+    } catch (error) {
+      console.warn('Device-wide audio scan unavailable:', error);
+      return [];
+    }
+  }
 }
 
 export const fileScannerService = new FileScannerService();

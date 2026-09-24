@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { Capacitor } from '@capacitor/core';
 import type { Song, Playlist } from '@/types';
 import { storageService } from '@/services/storage';
+import { fileScannerService } from '@/services/fileScanner';
 
 interface LibraryContextType {
   songs: Song[];
@@ -35,7 +37,11 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [scanProgress] = useState<{ current: number; total: number; currentFile: string } | null>(null);
 
   useEffect(() => {
-    loadLibrary();
+    void refreshLibrary();
+    // Intentionally run once on mount only. refreshLibrary is a new function
+    // reference every render (it closes over state setters), so including it
+    // here would re-fire this effect on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadLibrary = async () => {
@@ -51,8 +57,44 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
     setPlayCounts(storedPlayCounts);
   };
 
+  // Silently merges in any audio the OS media index knows about that isn't in
+  // storage yet (e.g. a song downloaded since the last visit), with no folder
+  // picker or manual "scan" step required. Android only; no-ops elsewhere.
+  const autoRefreshFromDevice = async () => {
+    if (Capacitor.getPlatform() !== 'android') return;
+
+    try {
+      // Don't prompt for the media permission before onboarding/profile setup
+      // has even happened — wait until the user has actually reached the app.
+      const hasProfile = await storageService.hasProfile();
+      if (!hasProfile) return;
+
+      const deviceSongs = await fileScannerService.scanAllDeviceAudio();
+      if (deviceSongs.length === 0) return;
+
+      const existingSongs = await storageService.getSongs();
+      const songMap = new Map(existingSongs.map((song) => [song.id, song]));
+      let foundNew = false;
+
+      for (const song of deviceSongs) {
+        if (!songMap.has(song.id)) {
+          foundNew = true;
+        }
+        songMap.set(song.id, song);
+      }
+
+      if (foundNew) {
+        await storageService.setSongs(Array.from(songMap.values()));
+        await loadLibrary();
+      }
+    } catch (error) {
+      console.warn('Automatic library refresh from device failed:', error);
+    }
+  };
+
   const refreshLibrary = async () => {
     await loadLibrary();
+    void autoRefreshFromDevice();
   };
 
   const addSong = async (song: Song) => {
