@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 56" width="240" height="56">
+  <defs>
+    <linearGradient id="emberFlame" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF3B5C"/>
+      <stop offset="55%" stop-color="#FF7A45"/>
+      <stop offset="100%" stop-color="#F5B400"/>
+    </linearGradient>
+    <mask id="playCut">
+      <rect x="4" y="3" width="48" height="50" fill="#fff"/>
+      <polygon points="23,29 23,45 37,37" fill="#000"/>
+    </mask>
+  </defs>
+
+  <path
+    d="M28,7 C38,23 44,31 44,37 A16,16 0 1 1 12,37 C12,31 18,23 28,7 Z"
+    fill="url(#emberFlame)"
+    mask="url(#playCut)"
+  />
+
+  <text
+    x="64"
+    y="38"
+    font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-size="28"
+    font-weight="800"
+    letter-spacing="3"
+    fill="url(#emberFlame)"
+  >EMBER</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 50" width="48" height="50">
+  <defs>
+    <linearGradient id="emberFlame" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF3B5C"/>
+      <stop offset="55%" stop-color="#FF7A45"/>
+      <stop offset="100%" stop-color="#F5B400"/>
+    </linearGradient>
+    <mask id="playCut">
+      <rect width="48" height="50" fill="#fff"/>
+      <polygon points="19,26 19,42 33,34" fill="#000"/>
+    </mask>
+  </defs>
+  <path
+    d="M24,4 C34,20 40,28 40,34 A16,16 0 1 1 8,34 C8,28 14,20 24,4 Z"
+    fill="url(#emberFlame)"
+    mask="url(#playCut)"
+  />
+</svg>

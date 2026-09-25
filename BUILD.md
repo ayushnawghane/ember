@@ -1,6 +1,6 @@
-# Aura Music - Build Instructions
+# Ember Music - Build Instructions
 
-Complete guide for building Aura Music for web and mobile platforms.
+Complete guide for building Ember Music for web and mobile platforms.
 
 ## Prerequisites
 
@@ -371,8 +371,8 @@ Create ` capacitor.config.ts`:
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.aura.music',
-  appName: 'Aura Music',
+  appId: 'com.ember.music',
+  appName: 'Ember Music',
   webDir: 'dist',
   bundledWebRuntime: false,
   // Custom build options
@@ -397,7 +397,7 @@ VITE_API_URL=http://localhost:3000
 VITE_DEBUG=true
 
 # .env.production
-VITE_API_URL=https://api.aura-music.com
+VITE_API_URL=https://api.ember-music.com
 VITE_DEBUG=false
 ```
 

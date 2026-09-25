@@ -305,7 +305,7 @@ const Library: React.FC = () => {
       <IonHeader className="library-header" collapse="condense">
         <IonToolbar className="library-toolbar">
           <div className="header-brand">
-            <h1 className="brand-title">AURA</h1>
+            <h1 className="brand-title">EMBER</h1>
           </div>
           <div slot="end" className="header-actions">
             <IonButton fill="clear" onClick={() => setShowSearch(!showSearch)}>

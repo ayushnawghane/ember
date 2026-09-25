@@ -1,6 +1,6 @@
-# Aura Music Player
+# Ember Music Player
 
-A modern, minimalist music player built with Ionic React and Capacitor. Aura features a sleek glassmorphism design, offline music library scanning, and seamless local audio playback.
+A modern, minimalist music player built with Ionic React and Capacitor. Ember features a sleek glassmorphism design, offline music library scanning, and seamless local audio playback.
 
 ## Features
 

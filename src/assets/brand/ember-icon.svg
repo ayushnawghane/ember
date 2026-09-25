@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="emberFlame" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF3B5C"/>
+      <stop offset="55%" stop-color="#FF7A45"/>
+      <stop offset="100%" stop-color="#F5B400"/>
+    </linearGradient>
+    <radialGradient id="emberGlowBg" cx="50%" cy="16%" r="70%">
+      <stop offset="0%" stop-color="#2a1414"/>
+      <stop offset="60%" stop-color="#0a0606"/>
+      <stop offset="100%" stop-color="#0a0606"/>
+    </radialGradient>
+    <mask id="playCut">
+      <rect width="512" height="512" fill="#fff"/>
+      <polygon points="203,278 203,449 352,363" fill="#000"/>
+    </mask>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#emberGlowBg)"/>
+
+  <path
+    d="M256,43 C363,213 427,299 427,363 A171,171 0 1 1 85,363 C85,299 149,213 256,43 Z"
+    fill="url(#emberFlame)"
+    opacity="0.55"
+    filter="url(#glow)"
+  />
+
+  <path
+    d="M256,43 C363,213 427,299 427,363 A171,171 0 1 1 85,363 C85,299 149,213 256,43 Z"
+    fill="url(#emberFlame)"
+    mask="url(#playCut)"
+  />
+</svg>

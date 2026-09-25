@@ -11,7 +11,7 @@ export async function seedDemoSong(): Promise<void> {
   const demoSong: Song = {
     id: 'demo-tone-song',
     title: 'Volt Preview Tone',
-    artist: 'Aura Dev Seed',
+    artist: 'Ember Dev Seed',
     album: 'Design Preview',
     duration: 20,
     path: DEMO_AUDIO_DATA_URI,

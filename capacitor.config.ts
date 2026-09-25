@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.aura.music',
-  appName: 'Aura Music',
+  appId: 'com.ember.music',
+  appName: 'Ember Music',
   webDir: 'dist',
   server: {
     androidScheme: 'https'

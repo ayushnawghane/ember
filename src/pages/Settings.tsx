@@ -91,7 +91,7 @@ const Settings: React.FC = () => {
       const backup = await buildLibraryBackup();
       const content = JSON.stringify(backup, null, 2);
       const dateStamp = new Date(backup.exportedAt).toISOString().slice(0, 10);
-      const fileName = `aura-library-backup-${dateStamp}.json`;
+      const fileName = `ember-library-backup-${dateStamp}.json`;
 
       if (Capacitor.isNativePlatform()) {
         await Filesystem.writeFile({
@@ -101,7 +101,7 @@ const Settings: React.FC = () => {
           encoding: Encoding.UTF8
         });
         const { uri } = await Filesystem.getUri({ path: fileName, directory: Directory.Cache });
-        await Share.share({ title: 'Aura Library Backup', url: uri });
+        await Share.share({ title: 'Ember Library Backup', url: uri });
       } else {
         const blob = new Blob([content], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -146,7 +146,7 @@ const Settings: React.FC = () => {
 
       const parsed: unknown = JSON.parse(content);
       if (!isValidLibraryBackup(parsed)) {
-        setDataMessage('That file doesn\'t look like a valid Aura library backup.');
+        setDataMessage('That file doesn\'t look like a valid Ember library backup.');
         return;
       }
 
@@ -400,7 +400,7 @@ const Settings: React.FC = () => {
           </IonItem>
 
           <div className="about-footer">
-            <p className="app-tagline">Aura Music</p>
+            <p className="app-tagline">Ember Music</p>
             <p className="app-copyright">Your personal music sanctuary</p>
             <p className="app-developer-credit">Developed by Ayush Nawghane (Kraken)</p>
           </div>

@@ -1,5 +1,5 @@
 {
-  "name": "aura-music",
+  "name": "ember-music",
   "version": "1.0.0",
   "private": true,
   "dependencies": {
@@ -80,5 +80,5 @@
       "last 1 safari version"
     ]
   },
-  "description": "Aura - Modern minimalist music player with offline library scanning"
+  "description": "Ember - Modern minimalist music player with offline library scanning"
 }

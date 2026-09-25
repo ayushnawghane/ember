@@ -35,7 +35,7 @@ const AppContent = () => {
   const { hasProfile, isLoading } = useProfile();
 
   if (isLoading) {
-    return <Loading message="Initializing Aura..." />;
+    return <Loading message="Initializing Ember..." />;
   }
 
   return (

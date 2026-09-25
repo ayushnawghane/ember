@@ -184,7 +184,7 @@ const NowPlaying: React.FC = () => {
   const handleShare = async () => {
     if (!state.currentSong) return;
     const text = `${state.currentSong.title} - ${state.currentSong.artist}`;
-    const shareText = `I'm listening to ${text} on Aura Music`;
+    const shareText = `I'm listening to ${text} on Ember Music`;
     try {
       await Share.share({
         title: state.currentSong.title,

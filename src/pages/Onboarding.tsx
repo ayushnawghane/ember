@@ -28,7 +28,7 @@ const Onboarding: React.FC = () => {
           {step === 1 && (
             <div className="onboarding-step">
               <div className="welcome-text">
-                <h1>Welcome to Aura</h1>
+                <h1>Welcome to Ember</h1>
                 <p>Your personal music sanctuary</p>
               </div>
               

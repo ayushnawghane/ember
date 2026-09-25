@@ -1,6 +1,6 @@
 ## ## 6. Extended Features (Optional Enhancements)
 
-The following features can be implemented to enhance the Aura music player experience. These are organized by priority and complexity.
+The following features can be implemented to enhance the Ember music player experience. These are organized by priority and complexity.
 
 ### **Queue Management** ⭐ HIGH PRIORITY
 
