@@ -55,12 +55,12 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   color: white;
   font-weight: 700;
   font-size: 1rem;
+  line-height: 1;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--ion-color-primary) 35%, transparent);
 }
 
@@ -175,12 +175,18 @@
   height: 56px;
   border-radius: 50%;
   background: var(--ember-gradient-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   color: white;
   font-size: 1.4rem;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ion-color-primary) 55%, transparent);
+}
+
+/* The "play" glyph's own artwork isn't centered in its viewBox (its mass
+   sits left-and-up of the box's true center), so geometric centering alone
+   leaves it looking pushed toward the bottom-right — nudge it back optically. */
+.play-overlay-btn ion-icon {
+  transform: translate(-1px, -1px);
 }
 
 .featured-info {
