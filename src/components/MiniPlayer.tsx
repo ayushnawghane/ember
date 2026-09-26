@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useDragControls, type PanInfo } from 'framer-motion';
 import { IonButton, IonIcon } from '@ionic/react';
 import {
@@ -9,7 +10,7 @@ import {
 } from 'ionicons/icons';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useProfile } from '@/contexts/ProfileContext';
-import { useHistory } from 'react-router';
+import { useHistory, useLocation } from 'react-router';
 import { AlbumArt } from './AlbumArt';
 import './MiniPlayer.css';
 
@@ -18,13 +19,20 @@ const VELOCITY_THRESHOLD = 500;
 
 const MiniPlayer: React.FC = () => {
   const history = useHistory();
+  const location = useLocation();
   const { state, togglePlay, next, previous, stop } = usePlayer();
   const { accentColor } = useProfile();
   const dragControls = useDragControls();
   const suppressClickRef = useRef(false);
   const [isDismissing, setIsDismissing] = useState(false);
 
-  if (!state.currentSong) {
+  // Ionic's IonRouterOutlet never truly unmounts a visited page — it just hides it
+  // (display:none via .ion-page-hidden) while keeping it mounted for back-transitions.
+  // Previously that was enough to hide this component too, since it lived nested
+  // inside MainTabs' own hidden page. Now that it's portaled to <body> (see below)
+  // it escapes that hidden ancestor entirely, so visibility on full-screen routes
+  // like Now Playing has to be handled explicitly instead of inherited for free.
+  if (!state.currentSong || !location.pathname.startsWith('/tabs')) {
     return null;
   }
 
@@ -48,6 +56,18 @@ const MiniPlayer: React.FC = () => {
       return;
     }
     history.push('/now-playing');
+  };
+
+  // The artwork/info area also starts a drag gesture on every pointerdown (below),
+  // which can swallow the native click event for a plain tap that never actually
+  // moves. Framer's own tap recognizer coexists with drag correctly, so route
+  // navigation for that area through onTap instead of relying on onClick there.
+  // Buttons inside .mini-controls never start a drag (see startDrag's early
+  // return), so their plain onClick already works and is excluded here to avoid
+  // double-firing.
+  const handleTap = (event: MouseEvent | TouchEvent | PointerEvent) => {
+    if ((event.target as HTMLElement).closest('.mini-controls')) return;
+    handleNavigate();
   };
 
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -78,7 +98,12 @@ const MiniPlayer: React.FC = () => {
     }
   };
 
-  return (
+  // Portaled straight to <body>, outside Ionic's IonRouterOutlet/.ion-page tree —
+  // Ionic assigns each page an escalating z-index (101, 102, 103...) as you navigate,
+  // which eventually exceeds any small hardcoded z-index here and traps this fixed
+  // element inside that page's stacking context (breaking both paint order and hit
+  // testing, so taps silently land on the page underneath instead of the player).
+  return createPortal(
     <motion.div
       className="mini-player"
       initial={{ y: 100, opacity: 0 }}
@@ -91,6 +116,7 @@ const MiniPlayer: React.FC = () => {
       dragElastic={0.6}
       onPointerDown={startDrag}
       onDragEnd={handleDragEnd}
+      onTap={handleTap}
     >
       {/* Progress Bar */}
       <div className="mini-progress-container">
@@ -108,7 +134,6 @@ const MiniPlayer: React.FC = () => {
         <div
           className={`mini-artwork ${state.isPlaying ? 'playing' : ''}`}
           style={{ '--accent-color': accentColor.value } as React.CSSProperties & Record<string, string>}
-          onClick={handleNavigate}
         >
           <AlbumArt
             src={coverSource}
@@ -119,10 +144,7 @@ const MiniPlayer: React.FC = () => {
         </div>
 
         {/* Song Info */}
-        <div
-          className="mini-info"
-          onClick={handleNavigate}
-        >
+        <div className="mini-info">
           <h4 className="mini-title">{state.currentSong.title}</h4>
           <p className="mini-artist">{state.currentSong.artist}</p>
           {effectiveDuration > 0 && (
@@ -170,7 +192,8 @@ const MiniPlayer: React.FC = () => {
           </motion.div>
         </div>
       </div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 };
 

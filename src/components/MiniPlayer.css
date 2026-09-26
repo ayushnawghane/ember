@@ -2,7 +2,7 @@
   position: fixed;
   left: 16px;
   right: 16px;
-  bottom: calc(var(--tabs-bar-bottom, max(16px, env(safe-area-inset-bottom))) + var(--tabs-bar-height, 64px) + var(--tabs-fab-gap, 10px) + var(--tabs-fab-size, 52px) + var(--mini-player-gap, 10px));
+  bottom: calc(var(--tabs-bar-bottom, max(16px, env(safe-area-inset-bottom))) + var(--tabs-bar-height, 64px) + var(--mini-player-gap, 10px));
   z-index: 15;
   background: var(--ember-gradient-surface, linear-gradient(160deg, #1f1414 0%, #120a0a 100%));
   border: 1px solid var(--ember-border-strong, rgba(255, 100, 120, 0.2));
