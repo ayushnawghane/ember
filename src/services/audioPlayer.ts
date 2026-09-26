@@ -34,6 +34,7 @@ class AudioPlayerService {
   private sleepTimerIntervalId: ReturnType<typeof setInterval> | null = null;
   private sleepTimerOriginalVolume: number | null = null;
   private static readonly SLEEP_TIMER_FADE_MS = 60000;
+  private equalizerAttached = false;
 
   constructor() {
     this.initializeAudio();
@@ -70,7 +71,8 @@ class AudioPlayerService {
         () => {
           void this.play();
         },
-        () => this.pause()
+        () => this.pause(),
+        (positionSeconds) => this.seek(positionSeconds)
       );
     });
   }
@@ -81,12 +83,13 @@ class AudioPlayerService {
     this.audio.preload = 'metadata';
     this.audio.setAttribute('playsinline', 'true');
 
-    // Note: no crossOrigin attribute here — local file/content:// sources typically
-    // don't send CORS headers, and setting it would break playback. The EQ's
-    // BiquadFilterNode chain still works fine on a "tainted" cross-origin source
-    // since it only needs to route audio through native filter nodes, not read samples.
-    equalizerService.attach(this.audio);
-    void equalizerService.init();
+    // Equalizer/AudioContext attachment is deferred to the first playSong() call
+    // rather than done here — creating the AudioContext at app boot opens a live
+    // native audio player stream immediately (visible in `adb shell dumpsys audio`
+    // as a new AAudio player on every app launch, even with nothing playing), which
+    // looks to Android's background-audio hardening like the app already has an
+    // active media session before the user did anything, and gets flagged for
+    // background-playback muting.
 
     this.audio.addEventListener('timeupdate', () => {
       this.state.currentTime = this.audio?.currentTime || 0;
@@ -139,6 +142,13 @@ class AudioPlayerService {
 
   async playSong(song: Song) {
     if (!this.audio) return;
+
+    // Deferred from app startup to here — see initializeAudio() for why.
+    if (!this.equalizerAttached) {
+      equalizerService.attach(this.audio);
+      void equalizerService.init();
+      this.equalizerAttached = true;
+    }
 
     const normalizedSong = this.normalizeSongForPlayback(song);
 

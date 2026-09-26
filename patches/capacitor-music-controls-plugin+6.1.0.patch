@@ -1,0 +1,687 @@
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/.transforms/3d6a01d75511b213b11c29ea69e7a4f0/results.bin b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/3d6a01d75511b213b11c29ea69e7a4f0/results.bin
+new file mode 100644
+index 0000000..e3f0ff0
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/3d6a01d75511b213b11c29ea69e7a4f0/results.bin
+@@ -0,0 +1 @@
++i/classes_global-synthetics
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f4c9b92cd0c6d8a358407f62888c8ff8/results.bin b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f4c9b92cd0c6d8a358407f62888c8ff8/results.bin
+new file mode 100644
+index 0000000..61a58fa
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f4c9b92cd0c6d8a358407f62888c8ff8/results.bin
+@@ -0,0 +1 @@
++i/classes_dex
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f6a965a1567696899d4df69284c421b5/results.bin b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f6a965a1567696899d4df69284c421b5/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f6a965a1567696899d4df69284c421b5/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f6a965a1567696899d4df69284c421b5/transformed/classes/classes_dex/classes.dex b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f6a965a1567696899d4df69284c421b5/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..473c385
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/.transforms/f6a965a1567696899d4df69284c421b5/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/AndroidManifest.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/AndroidManifest.xml
+new file mode 100644
+index 0000000..0518492
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/AndroidManifest.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin" >
++
++    <uses-sdk android:minSdkVersion="22" />
++
++    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
++    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
++
++    <application>
++        <service
++            android:name="com.ingageco.capacitormusiccontrols.MusicControlsNotificationKiller"
++            android:foregroundServiceType="mediaPlayback"
++            android:stopWithTask="true" />
++
++        <receiver
++            android:name="com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin.MusicControlsBroadcastReceiver"
++            android:exported="false" >
++            <intent-filter>
++                <action android:name="music-controls-previous" />
++                <action android:name="music-controls-pause" />
++                <action android:name="music-controls-play" />
++                <action android:name="music-controls-next" />
++                <action android:name="music-controls-media-button" />
++                <action android:name="music-controls-destroy" />
++                <action android:name="android.intent.action.HEADSET_PLUG" />
++                <action android:name="android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED" />
++            </intent-filter>
++        </receiver>
++    </application>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/output-metadata.json b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/output-metadata.json
+new file mode 100644
+index 0000000..ec17e99
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/output-metadata.json
+@@ -0,0 +1,18 @@
++{
++  "version": 3,
++  "artifactType": {
++    "type": "AAPT_FRIENDLY_MERGED_MANIFESTS",
++    "kind": "Directory"
++  },
++  "applicationId": "com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin",
++  "variantName": "debug",
++  "elements": [
++    {
++      "type": "SINGLE",
++      "filters": [],
++      "attributes": [],
++      "outputFile": "AndroidManifest.xml"
++    }
++  ],
++  "elementType": "File"
++}
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aar_main_jar/debug/classes.jar b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aar_main_jar/debug/classes.jar
+new file mode 100644
+index 0000000..3e92ad7
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aar_main_jar/debug/classes.jar differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aar_metadata/debug/aar-metadata.properties b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aar_metadata/debug/aar-metadata.properties
+new file mode 100644
+index 0000000..1211b1e
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/aar_metadata/debug/aar-metadata.properties
+@@ -0,0 +1,6 @@
++aarFormatVersion=1.0
++aarMetadataVersion=1.0
++minCompileSdk=1
++minCompileSdkExtension=0
++minAndroidGradlePluginVersion=1.0.0
++coreLibraryDesugaringEnabled=false
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/annotation_processor_list/debug/annotationProcessors.json b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/annotation_processor_list/debug/annotationProcessors.json
+new file mode 100644
+index 0000000..9e26dfe
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/annotation_processor_list/debug/annotationProcessors.json
+@@ -0,0 +1 @@
++{}
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/annotations_typedef_file/debug/typedefs.txt b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/annotations_typedef_file/debug/typedefs.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_library_classes_jar/debug/classes.jar b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_library_classes_jar/debug/classes.jar
+new file mode 100644
+index 0000000..3ecca4c
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_library_classes_jar/debug/classes.jar differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_r_class_jar/debug/R.jar b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_r_class_jar/debug/R.jar
+new file mode 100644
+index 0000000..b7eb4e2
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_r_class_jar/debug/R.jar differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_symbol_list/debug/R.txt b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_symbol_list/debug/R.txt
+new file mode 100644
+index 0000000..f7ac549
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compile_symbol_list/debug/R.txt
+@@ -0,0 +1,3 @@
++int id webview 0x0
++int layout bridge_layout_main 0x0
++int string my_string 0x0
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compiled_local_resources/debug/out/layout_bridge_layout_main.xml.flat b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compiled_local_resources/debug/out/layout_bridge_layout_main.xml.flat
+new file mode 100644
+index 0000000..484191a
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/compiled_local_resources/debug/out/layout_bridge_layout_main.xml.flat differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug-mergeJavaRes/merge-state b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug-mergeJavaRes/merge-state
+new file mode 100644
+index 0000000..1c983fc
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug-mergeJavaRes/merge-state differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+new file mode 100644
+index 0000000..c38503d
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+@@ -0,0 +1,2 @@
++#Thu Sep 24 12:13:48 IST 2026
++com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin.capacitor-music-controls-plugin-main-6\:/layout/bridge_layout_main.xml=C\:\\Users\\Ayush\\Downloads\\ayush\\muzik\\node_modules\\capacitor-music-controls-plugin\\android\\build\\intermediates\\packaged_res\\debug\\layout\\bridge_layout_main.xml
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/merged.dir/values/values.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/merged.dir/values/values.xml
+new file mode 100644
+index 0000000..e95bf66
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/merged.dir/values/values.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="my_string">Just a simple string</string>
++</resources>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+new file mode 100644
+index 0000000..050d1f3
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\res"><file name="bridge_layout_main" path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\res\layout\bridge_layout_main.xml" qualifiers="" type="layout"/><file path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\res\values\colors.xml" qualifiers=""/><file path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\res\values\strings.xml" qualifiers=""><string name="my_string">Just a simple string</string></file><file path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\res\values\styles.xml" qualifiers=""/></source></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\build\generated\res\resValues\debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\build\generated\res\resValues\debug"/></dataSet><mergedItems/></merger>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+new file mode 100644
+index 0000000..5af9d5a
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\jniLibs"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\debug\jniLibs"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/mergeDebugShaders/merger.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+new file mode 100644
+index 0000000..1371830
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\shaders"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\debug\shaders"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/packageDebugAssets/merger.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/packageDebugAssets/merger.xml
+new file mode 100644
+index 0000000..93db24f
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/incremental/packageDebugAssets/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\assets"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\debug\assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\build\intermediates\shader_assets\debug\out"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/CapacitorMusicControls$1.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/CapacitorMusicControls$1.class
+new file mode 100644
+index 0000000..fadc550
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/CapacitorMusicControls$1.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/CapacitorMusicControls.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/CapacitorMusicControls.class
+new file mode 100644
+index 0000000..0a65140
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/CapacitorMusicControls.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/KillBinder.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/KillBinder.class
+new file mode 100644
+index 0000000..6b0bede
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/KillBinder.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MediaSessionCallback.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MediaSessionCallback.class
+new file mode 100644
+index 0000000..79cbdea
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MediaSessionCallback.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsBroadcastReceiver.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsBroadcastReceiver.class
+new file mode 100644
+index 0000000..dcc314b
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsBroadcastReceiver.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsInfos.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsInfos.class
+new file mode 100644
+index 0000000..0cb61ec
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsInfos.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsNotification.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsNotification.class
+new file mode 100644
+index 0000000..610dfa3
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsNotification.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsNotificationKiller.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsNotificationKiller.class
+new file mode 100644
+index 0000000..02957c7
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsNotificationKiller.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsServiceConnection.class b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsServiceConnection.class
+new file mode 100644
+index 0000000..6021342
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/javac/debug/classes/com/ingageco/capacitormusiccontrols/MusicControlsServiceConnection.class differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/local_only_symbol_list/debug/R-def.txt b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/local_only_symbol_list/debug/R-def.txt
+new file mode 100644
+index 0000000..80ec5cb
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/local_only_symbol_list/debug/R-def.txt
+@@ -0,0 +1,5 @@
++R_DEF: Internal format may change without notice
++local
++id webview
++layout bridge_layout_main
++string my_string
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/manifest_merge_blame_file/debug/manifest-merger-blame-debug-report.txt b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/manifest_merge_blame_file/debug/manifest-merger-blame-debug-report.txt
+new file mode 100644
+index 0000000..4085ac0
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/manifest_merge_blame_file/debug/manifest-merger-blame-debug-report.txt
+@@ -0,0 +1,61 @@
++1<?xml version="1.0" encoding="utf-8"?>
++2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++3    package="com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin" >
++4
++5    <uses-sdk android:minSdkVersion="22" />
++6
++7    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
++7-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:3:3-75
++7-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:3:20-72
++8    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
++8-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:4:3-90
++8-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:4:20-87
++9
++10    <application>
++10-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:5:3-22:17
++11        <service
++11-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:6:5-7:83
++12            android:name="com.ingageco.capacitormusiccontrols.MusicControlsNotificationKiller"
++12-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:6:14-96
++13            android:foregroundServiceType="mediaPlayback"
++13-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:7:35-80
++14            android:stopWithTask="true" />
++14-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:7:7-34
++15
++16        <receiver
++16-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:8:5-21:16
++17            android:name="com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin.MusicControlsBroadcastReceiver"
++17-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:9:7-53
++18            android:exported="false" >
++18-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:10:7-31
++19            <intent-filter>
++19-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:11:7-20:23
++20                <action android:name="music-controls-previous" />
++20-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:12:9-58
++20-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:12:17-55
++21                <action android:name="music-controls-pause" />
++21-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:13:9-55
++21-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:13:17-52
++22                <action android:name="music-controls-play" />
++22-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:14:9-54
++22-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:14:17-51
++23                <action android:name="music-controls-next" />
++23-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:15:9-54
++23-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:15:17-51
++24                <action android:name="music-controls-media-button" />
++24-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:16:9-62
++24-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:16:17-59
++25                <action android:name="music-controls-destroy" />
++25-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:17:9-57
++25-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:17:17-54
++26                <action android:name="android.intent.action.HEADSET_PLUG" />
++26-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:18:9-69
++26-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:18:17-66
++27                <action android:name="android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED" />
++27-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:19:9-100
++27-->C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:19:17-97
++28            </intent-filter>
++29        </receiver>
++30    </application>
++31
++32</manifest>
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/merged_java_res/debug/feature-capacitor-music-controls-plugin.jar b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/merged_java_res/debug/feature-capacitor-music-controls-plugin.jar
+new file mode 100644
+index 0000000..15cb0ec
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/merged_java_res/debug/feature-capacitor-music-controls-plugin.jar differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml
+new file mode 100644
+index 0000000..0518492
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin" >
++
++    <uses-sdk android:minSdkVersion="22" />
++
++    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
++    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
++
++    <application>
++        <service
++            android:name="com.ingageco.capacitormusiccontrols.MusicControlsNotificationKiller"
++            android:foregroundServiceType="mediaPlayback"
++            android:stopWithTask="true" />
++
++        <receiver
++            android:name="com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin.MusicControlsBroadcastReceiver"
++            android:exported="false" >
++            <intent-filter>
++                <action android:name="music-controls-previous" />
++                <action android:name="music-controls-pause" />
++                <action android:name="music-controls-play" />
++                <action android:name="music-controls-next" />
++                <action android:name="music-controls-media-button" />
++                <action android:name="music-controls-destroy" />
++                <action android:name="android.intent.action.HEADSET_PLUG" />
++                <action android:name="android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED" />
++            </intent-filter>
++        </receiver>
++    </application>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/navigation_json/debug/navigation.json b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/navigation_json/debug/navigation.json
+new file mode 100644
+index 0000000..0637a08
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/navigation_json/debug/navigation.json
+@@ -0,0 +1 @@
++[]
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/packaged_res/debug/layout/bridge_layout_main.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/packaged_res/debug/layout/bridge_layout_main.xml
+new file mode 100644
+index 0000000..56fec15
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/packaged_res/debug/layout/bridge_layout_main.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    xmlns:tools="http://schemas.android.com/tools"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    tools:context="com.getcapacitor.BridgeActivity"
++    >
++
++    <WebView
++        android:id="@+id/webview"
++        android:layout_width="fill_parent"
++        android:layout_height="fill_parent" />
++
++</androidx.coordinatorlayout.widget.CoordinatorLayout>
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/packaged_res/debug/values/values.xml b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/packaged_res/debug/values/values.xml
+new file mode 100644
+index 0000000..e95bf66
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/packaged_res/debug/values/values.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="my_string">Just a simple string</string>
++</resources>
+\ No newline at end of file
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar
+new file mode 100644
+index 0000000..1711723
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt
+new file mode 100644
+index 0000000..d29d45f
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt
+@@ -0,0 +1,4 @@
++com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin
++id webview
++layout bridge_layout_main
++string my_string
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/outputs/aar/capacitor-music-controls-plugin-debug.aar b/node_modules/capacitor-music-controls-plugin/android/build/outputs/aar/capacitor-music-controls-plugin-debug.aar
+new file mode 100644
+index 0000000..27b8ce0
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/outputs/aar/capacitor-music-controls-plugin-debug.aar differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/capacitor-music-controls-plugin/android/build/outputs/logs/manifest-merger-debug-report.txt
+new file mode 100644
+index 0000000..82524a1
+--- /dev/null
++++ b/node_modules/capacitor-music-controls-plugin/android/build/outputs/logs/manifest-merger-debug-report.txt
+@@ -0,0 +1,74 @@
++-- Merging decision tree log ---
++manifest
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:1:1-23:12
++INJECTED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:1:1-23:12
++	package
++		INJECTED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml
++	xmlns:android
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:1:11-69
++uses-permission#android.permission.FOREGROUND_SERVICE
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:3:3-75
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:3:20-72
++uses-permission#android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:4:3-90
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:4:20-87
++application
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:5:3-22:17
++service#com.ingageco.capacitormusiccontrols.MusicControlsNotificationKiller
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:6:5-7:83
++	android:stopWithTask
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:7:7-34
++	android:foregroundServiceType
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:7:35-80
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:6:14-96
++receiver#com.ingageco.capacitormusiccontrols.capacitormusiccontrolsplugin.MusicControlsBroadcastReceiver
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:8:5-21:16
++	android:exported
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:10:7-31
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:9:7-53
++intent-filter#action:name:android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED+action:name:android.intent.action.HEADSET_PLUG+action:name:music-controls-destroy+action:name:music-controls-media-button+action:name:music-controls-next+action:name:music-controls-pause+action:name:music-controls-play+action:name:music-controls-previous
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:11:7-20:23
++action#music-controls-previous
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:12:9-58
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:12:17-55
++action#music-controls-pause
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:13:9-55
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:13:17-52
++action#music-controls-play
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:14:9-54
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:14:17-51
++action#music-controls-next
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:15:9-54
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:15:17-51
++action#music-controls-media-button
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:16:9-62
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:16:17-59
++action#music-controls-destroy
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:17:9-57
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:17:17-54
++action#android.intent.action.HEADSET_PLUG
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:18:9-69
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:18:17-66
++action#android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED
++ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:19:9-100
++	android:name
++		ADDED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml:19:17-97
++uses-sdk
++INJECTED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml reason: use-sdk injection requested
++INJECTED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml
++INJECTED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml
++	android:targetSdkVersion
++		INJECTED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml
++	android:minSdkVersion
++		INJECTED from C:\Users\Ayush\Downloads\ayush\muzik\node_modules\capacitor-music-controls-plugin\android\src\main\AndroidManifest.xml
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/CapacitorMusicControls$1.class.uniqueId2 b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/CapacitorMusicControls$1.class.uniqueId2
+new file mode 100644
+index 0000000..fadc550
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/CapacitorMusicControls$1.class.uniqueId2 differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/CapacitorMusicControls.class.uniqueId1 b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/CapacitorMusicControls.class.uniqueId1
+new file mode 100644
+index 0000000..0a65140
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/CapacitorMusicControls.class.uniqueId1 differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MusicControlsInfos.class.uniqueId3 b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MusicControlsInfos.class.uniqueId3
+new file mode 100644
+index 0000000..b18fa65
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MusicControlsInfos.class.uniqueId3 differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MusicControlsNotification.class.uniqueId0 b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MusicControlsNotification.class.uniqueId0
+new file mode 100644
+index 0000000..60defd7
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MusicControlsNotification.class.uniqueId0 differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
+new file mode 100644
+index 0000000..4f6f434
+Binary files /dev/null and b/node_modules/capacitor-music-controls-plugin/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
+diff --git a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/CapacitorMusicControls.java b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/CapacitorMusicControls.java
+index 054d618..2a889d3 100644
+--- a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/CapacitorMusicControls.java
++++ b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/CapacitorMusicControls.java
+@@ -62,6 +62,7 @@ public class CapacitorMusicControls extends Plugin {
+ 
+ 
+ 	private MediaSessionCallback mMediaSessionCallback = new MediaSessionCallback(this);
++	private long mediaPositionMs = 0;
+ 
+ 
+ 	@PluginMethod()
+@@ -96,6 +97,12 @@ public class CapacitorMusicControls extends Plugin {
+ 
+ 				}
+ 
++				// Duration (in metadata) and position (in PlaybackState, set below) are what
++				// let the system notification draw and auto-advance a real scrubber — without
++				// these the notification only ever showed static play/pause/skip controls.
++				metadataBuilder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, infos.duration * 1000L);
++				this.mediaPositionMs = infos.elapsed * 1000L;
++
+ 				mediaSessionCompat.setMetadata(metadataBuilder.build());
+ 
+ 				if(infos.isPlaying)
+@@ -318,7 +325,14 @@ public class CapacitorMusicControls extends Plugin {
+ 		// final JSONObject params = args.getJSONObject(0);
+ 		try{
+ 			final boolean isPlaying = params.getBoolean("isPlaying");
+-			this.notification.updateIsPlaying(isPlaying);
++			final long elapsed = params.optLong("elapsed", -1);
++			if (elapsed >= 0) {
++				this.mediaPositionMs = elapsed * 1000L;
++			}
++
++			if (this.notification != null) {
++				this.notification.updateIsPlaying(isPlaying);
++			}
+ 
+ 			if(isPlaying)
+ 				setMediaPlaybackState(PlaybackStateCompat.STATE_PLAYING);
+@@ -358,16 +372,17 @@ public class CapacitorMusicControls extends Plugin {
+ 
+ 	private void setMediaPlaybackState(int state) {
+ 		PlaybackStateCompat.Builder playbackstateBuilder = new PlaybackStateCompat.Builder();
++		// ACTION_SEEK_TO is what makes the system notification draw an interactive
++		// scrubber at all; a real position (not PLAYBACK_POSITION_UNKNOWN) is what lets
++		// it render progress and auto-advance between updates instead of sitting static.
++		long baseActions = PlaybackStateCompat.ACTION_SEEK_TO | PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS |
++				PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID | PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH;
+ 		if( state == PlaybackStateCompat.STATE_PLAYING ) {
+-			playbackstateBuilder.setActions(PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS |
+-					PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID |
+-					PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH);
+-			playbackstateBuilder.setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f);
++			playbackstateBuilder.setActions(baseActions | PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PAUSE);
++			playbackstateBuilder.setState(state, this.mediaPositionMs, 1.0f);
+ 		} else {
+-			playbackstateBuilder.setActions(PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS |
+-					PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID |
+-					PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH);
+-			playbackstateBuilder.setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 0);
++			playbackstateBuilder.setActions(baseActions | PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY);
++			playbackstateBuilder.setState(state, this.mediaPositionMs, 0);
+ 		}
+ 		this.mediaSessionCompat.setPlaybackState(playbackstateBuilder.build());
+ 	}
+diff --git a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MediaSessionCallback.java b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MediaSessionCallback.java
+index 0225a71..3c6df91 100644
+--- a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MediaSessionCallback.java
++++ b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MediaSessionCallback.java
+@@ -63,6 +63,17 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback {
+     super.onPlayFromMediaId(mediaId, extras);
+   }
+ 
++  @Override
++  public void onSeekTo(long pos) {
++    super.onSeekTo(pos);
++
++    // pos is in milliseconds, matching the PlaybackState position units set elsewhere.
++    JSObject ret = new JSObject();
++    ret.put("message", "music-controls-seek-to");
++    ret.put("position", pos);
++    this.musicControls.controlsNotification(ret);
++  }
++
+   @Override
+   public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
+     final KeyEvent event = (KeyEvent) mediaButtonIntent.getExtras().get(Intent.EXTRA_KEY_EVENT);
+diff --git a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsInfos.java b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsInfos.java
+index da98a58..fea49b2 100644
+--- a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsInfos.java
++++ b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsInfos.java
+@@ -23,6 +23,8 @@ public class MusicControlsInfos{
+ 	public String nextIcon;
+ 	public String closeIcon;
+ 	public String notificationIcon;
++	public long duration;
++	public long elapsed;
+ 
+ 	public MusicControlsInfos(JSObject args) throws JSONException {
+ 		final JSObject params = args;
+@@ -31,8 +33,13 @@ public class MusicControlsInfos{
+ 		this.artist = params.getString("artist");
+ 		this.album = params.getString("album");
+ 		this.ticker = params.getString("ticker");
+-		this.cover = params.getString("cover");
++		// cover is legitimately absent for tracks with no album art — the caller
++		// omits the key entirely rather than sending an empty string, so this must
++		// stay nullable (every reader of .cover needs its own null check).
++		this.cover = params.optString("cover", null);
+ 		this.isPlaying = params.getBoolean("isPlaying");
++		this.duration = params.optLong("duration", 0);
++		this.elapsed = params.optLong("elapsed", 0);
+ 		this.hasPrev = params.getBoolean("hasPrev");
+ 		this.hasNext = params.getBoolean("hasNext");
+ 		this.hasClose = params.getBoolean("hasClose");
+diff --git a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotification.java b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotification.java
+index 84ea69e..d714810 100644
+--- a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotification.java
++++ b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotification.java
+@@ -71,8 +71,10 @@ public class MusicControlsNotification {
+ 	public void updateNotification(MusicControlsInfos newInfos){
+ 
+ 		Log.i(TAG, "updateNotification: infos: " + newInfos.toString());
+-		// Check if the cover has changed
+-		if (!newInfos.cover.isEmpty() && (this.infos == null || !newInfos.cover.equals(this.infos.cover))){
++		// Check if the cover has changed. cover is null whenever the track has no
++		// album art (our JS omits the field rather than sending an empty string) —
++		// this crashed the whole app on every such track before this null check.
++		if (newInfos.cover != null && !newInfos.cover.isEmpty() && (this.infos == null || !newInfos.cover.equals(this.infos.cover))){
+ 			this.getBitmapCover(newInfos.cover);
+ 		}
+ 		this.infos = newInfos;
+@@ -218,7 +220,7 @@ public class MusicControlsNotification {
+ 		}
+ 
+ 		// Set LargeIcon
+-		if (!this.infos.cover.isEmpty() && this.bitmapCover != null){
++		if (this.infos.cover != null && !this.infos.cover.isEmpty() && this.bitmapCover != null){
+ 			builder.setLargeIcon(this.bitmapCover);
+ 		}
+ 
+diff --git a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotificationKiller.java b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotificationKiller.java
+index a520f59..99c400f 100644
+--- a/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotificationKiller.java
++++ b/node_modules/capacitor-music-controls-plugin/android/src/main/java/com/ingageco/capacitormusiccontrols/MusicControlsNotificationKiller.java
+@@ -65,10 +65,26 @@ public class MusicControlsNotificationKiller extends Service {
+ 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !this.isRunning) {
+             Log.i(TAG, "startForegroundService");
+             this.isRunning = true;
+-            this.startForegroundService(new Intent(activity, MusicControlsNotificationKiller.class));
++            try {
++                this.startForegroundService(new Intent(activity, MusicControlsNotificationKiller.class));
++            } catch (IllegalStateException e) {
++                // Android 12+ throws ForegroundServiceStartNotAllowedException (an
++                // IllegalStateException subclass only present on API 31+, so caught by
++                // its portable parent type here) when the app isn't currently in a state
++                // allowed to start a new foreground service — e.g. a media-button/notification
++                // action arriving while the Activity isn't visible. This was previously
++                // uncaught and crashed the whole app; degrade gracefully instead, the
++                // media notification below still gets shown either way.
++                Log.w(TAG, "startForegroundService not allowed right now, skipping", e);
++                this.isRunning = false;
++            }
+         }
+ 
+-		this.startForeground(this.NOTIFICATION_ID, notification);
++		try {
++			this.startForeground(this.NOTIFICATION_ID, notification);
++		} catch (IllegalStateException e) {
++			Log.w(TAG, "startForeground not allowed right now, skipping", e);
++		}
+ 	}
+ 
+ 	public void clearForeground() {

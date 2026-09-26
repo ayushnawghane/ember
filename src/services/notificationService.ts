@@ -35,6 +35,7 @@ class NotificationService {
     onNext?: () => void;
     onPrevious?: () => void;
     onStop?: () => void;
+    onSeek?: (positionSeconds: number) => void;
   } = {};
   private LocalNotifications: CapacitorLocalNotificationsPlugin | null = null;
 
@@ -111,9 +112,10 @@ class NotificationService {
     onPrevious: () => void,
     onStop: () => void,
     onPlay?: () => void,
-    onPause?: () => void
+    onPause?: () => void,
+    onSeek?: (positionSeconds: number) => void
   ) {
-    this.callbacks = { onPlayPause, onPlay, onPause, onNext, onPrevious, onStop };
+    this.callbacks = { onPlayPause, onPlay, onPause, onNext, onPrevious, onStop, onSeek };
     if (this.nativeControlsAvailable) {
       void this.registerNativeActionListeners();
       return;
@@ -136,16 +138,13 @@ class NotificationService {
 
       if (sameSong && !requiresAndroidRecreate) {
         this.suppressNativeControlEvents();
-        if (Capacitor.getPlatform() === 'ios') {
-          CapacitorMusicControls.updateElapsed({
-            elapsed,
-            isPlaying: config.isPlaying
-          });
-        } else {
-          CapacitorMusicControls.updateIsPlaying({
-            isPlaying: config.isPlaying
-          });
-        }
+        // Reports the current position (not just play/pause) so the OS notification's
+        // scrubber reflects real progress and keeps auto-advancing between updates,
+        // on both platforms.
+        CapacitorMusicControls.updateElapsed({
+          elapsed,
+          isPlaying: config.isPlaying
+        });
         return;
       }
 
@@ -304,7 +303,7 @@ class NotificationService {
         document.addEventListener('controlsNotification', this.handleAndroidControlEvent);
       } else {
         await CapacitorMusicControls.addListener('controlsNotification', (payload: ControlsEventPayload) => {
-          this.handleControlMessage(payload.message);
+          this.handleControlMessage(payload.message, payload.position);
         });
       }
 
@@ -317,10 +316,10 @@ class NotificationService {
 
   private handleAndroidControlEvent = (event: Event) => {
     const controlsEvent = event as Event & ControlsEventPayload;
-    this.handleControlMessage(controlsEvent.message);
+    this.handleControlMessage(controlsEvent.message, controlsEvent.position);
   };
 
-  private handleControlMessage(message?: string) {
+  private handleControlMessage(message?: string, position?: number) {
     if (this.isSuppressedNativePlaybackEvent(message)) {
       return;
     }
@@ -340,6 +339,12 @@ class NotificationService {
         break;
       case 'music-controls-previous':
         this.callbacks.onPrevious?.();
+        break;
+      case 'music-controls-seek-to':
+        // position arrives in milliseconds from the native scrubber.
+        if (typeof position === 'number') {
+          this.callbacks.onSeek?.(position / 1000);
+        }
         break;
       case 'music-controls-stop':
       case 'music-controls-destroy':
