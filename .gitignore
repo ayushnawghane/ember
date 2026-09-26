@@ -139,3 +139,6 @@ ios/*.xcodeproj/project.xcworkspace/xcuserdata/
 
 # Vite
 vite.config.ts.timestamp-*
+
+# Local debug builds
+*.apk

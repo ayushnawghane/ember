@@ -1,9 +1,10 @@
 import React from 'react';
 import { IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon } from '@ionic/react';
 import { Route, Redirect } from 'react-router-dom';
-import { home, albums, add, listOutline, personCircleOutline } from 'ionicons/icons';
+import { home, albums, musicalNotes, listOutline, personCircleOutline } from 'ionicons/icons';
 import { useProfile } from '@/contexts/ProfileContext';
 import Library from '@/pages/Library';
+import Songs from '@/pages/Songs';
 import Playlists from '@/pages/Playlists';
 import Queue from '@/pages/Queue';
 import Settings from '@/pages/Settings';
@@ -30,6 +31,7 @@ const MainTabs: React.FC = () => {
         <IonRouterOutlet>
           <Route exact path="/tabs/library" component={Library} />
           <Route exact path="/tabs/playlists" component={Playlists} />
+          <Route exact path="/tabs/songs" component={Songs} />
           <Route exact path="/tabs/queue" component={Queue} />
           <Route exact path="/tabs/settings" component={Settings} />
           <Route exact path="/tabs">
@@ -48,8 +50,8 @@ const MainTabs: React.FC = () => {
           <IonTabButton tab="playlists" href="/tabs/playlists" className="ember-tab-btn">
             <IonIcon icon={albums} />
           </IonTabButton>
-          <IonTabButton tab="scan" href="/scan" className="ember-tab-btn">
-            <IonIcon icon={add} />
+          <IonTabButton tab="songs" href="/tabs/songs" className="ember-tab-btn">
+            <IonIcon icon={musicalNotes} />
           </IonTabButton>
           <IonTabButton tab="queue" href="/tabs/queue" className="ember-tab-btn">
             <IonIcon icon={listOutline} />

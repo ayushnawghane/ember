@@ -1,0 +1,19 @@
+.songs-header {
+  --background: transparent;
+}
+
+.songs-header ion-toolbar {
+  --background: rgba(10, 6, 6, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.back-icon {
+  color: var(--ember-text-primary);
+  font-size: 1.4rem;
+}
+
+.header-title {
+  color: var(--ember-text-primary);
+  font-weight: 600;
+}

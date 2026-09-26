@@ -7,6 +7,12 @@
   width: calc(100% - 32px);
   max-width: 420px;
   height: var(--tabs-bar-height, 64px);
+  /* Ionic's ion-tab-bar pads itself for the safe area by default (assuming it sits
+     flush against the screen edge), but this floating pill already clears the safe
+     area via the `bottom` offset above — without this override, both applied at
+     once roughly doubled the bar's real height and pushed it up into the mini player. */
+  padding-bottom: 0;
+  box-sizing: border-box;
   border-radius: 32px;
   border: 1px solid rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(24px);
