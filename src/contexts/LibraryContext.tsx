@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { Capacitor } from '@capacitor/core';
 import type { Song, Playlist } from '@/types';
 import { storageService } from '@/services/storage';
@@ -60,9 +60,22 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
   // Silently merges in any audio the OS media index knows about that isn't in
   // storage yet (e.g. a song downloaded since the last visit), with no folder
   // picker or manual "scan" step required. Android only; no-ops elsewhere.
+  //
+  // This does a real per-track album-art lookup natively for every song on the
+  // device (hundreds of tracks), so it's genuinely expensive — every page calls
+  // refreshLibrary() on view-enter (for the cheap local reload below), but this
+  // part is throttled so switching tabs back and forth doesn't repeatedly re-scan
+  // the whole library and stall the UI for a second or two each time.
+  const lastDeviceScanAtRef = useRef(0);
+  const deviceScanInFlightRef = useRef(false);
+  const DEVICE_SCAN_COOLDOWN_MS = 60000;
+
   const autoRefreshFromDevice = async () => {
     if (Capacitor.getPlatform() !== 'android') return;
+    if (deviceScanInFlightRef.current) return;
+    if (Date.now() - lastDeviceScanAtRef.current < DEVICE_SCAN_COOLDOWN_MS) return;
 
+    deviceScanInFlightRef.current = true;
     try {
       // Don't prompt for the media permission before onboarding/profile setup
       // has even happened — wait until the user has actually reached the app.
@@ -74,21 +87,29 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
 
       const existingSongs = await storageService.getSongs();
       const songMap = new Map(existingSongs.map((song) => [song.id, song]));
-      let foundNew = false;
+      let hasChanges = false;
 
       for (const song of deviceSongs) {
-        if (!songMap.has(song.id)) {
-          foundNew = true;
+        const existing = songMap.get(song.id);
+        // Preserve the original discovery time for already-known songs — otherwise
+        // every re-scan would bump every song's createdAt to "now" and "Recently
+        // Added" would stop meaning anything.
+        const merged = existing ? { ...song, createdAt: existing.createdAt } : song;
+        if (!existing || JSON.stringify(existing) !== JSON.stringify(merged)) {
+          hasChanges = true;
         }
-        songMap.set(song.id, song);
+        songMap.set(song.id, merged);
       }
 
-      if (foundNew) {
+      if (hasChanges) {
         await storageService.setSongs(Array.from(songMap.values()));
         await loadLibrary();
       }
     } catch (error) {
       console.warn('Automatic library refresh from device failed:', error);
+    } finally {
+      lastDeviceScanAtRef.current = Date.now();
+      deviceScanInFlightRef.current = false;
     }
   };
 

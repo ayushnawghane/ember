@@ -8,6 +8,13 @@
   user-select: none;
   background: transparent;
   transition: background 0.2s ease;
+  /* Skips layout/paint/rendering work for rows scrolled off-screen — without this,
+     mounting a list of hundreds of songs lays out and paints every row up front,
+     which is what makes the very first render of a long list feel janky. The
+     intrinsic size is a placeholder so the scrollbar/scroll position don't jump
+     once a row's real (68px-ish: 48px art + 20px vertical padding) size is known. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
 }
 
 @media (hover: hover) {
