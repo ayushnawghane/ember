@@ -19,6 +19,7 @@ import { Filesystem } from '@capacitor/filesystem';
 import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { fileScannerService } from '@/services/fileScanner';
 import { storageService } from '@/services/storage';
+import { saveWebAudioBlob, getWebAudioDuration } from '@/services/webAudioStore';
 import { FolderScanner } from '@/plugins/folderScanner';
 import { useLibrary } from '@/contexts/LibraryContext';
 import type { ScanProgress, Song } from '@/types';
@@ -37,6 +38,7 @@ const Scan: React.FC = () => {
   const [selectedDirectory, setSelectedDirectory] = useState<string | null>(null);
   const [webSelectedFiles, setWebSelectedFiles] = useState<File[]>([]);
   const webDirectoryInputRef = useRef<HTMLInputElement>(null);
+  const webFilesInputRef = useRef<HTMLInputElement>(null);
   const isWeb = Capacitor.getPlatform() === 'web';
   const selectedDirectoryLabel = useMemo(() => {
     if (!selectedDirectory) {
@@ -193,12 +195,15 @@ const Scan: React.FC = () => {
         });
 
         const title = file.name.replace(/\.[^/.]+$/, '');
+        const id = createSongId(`${path}:${file.size}`);
+        await saveWebAudioBlob(id, file);
+        const duration = await getWebAudioDuration(file);
         songs.push({
-          id: createSongId(`${path}:${file.size}`),
+          id,
           title,
           artist: 'Unknown Artist',
           album: 'Unknown Album',
-          duration: 0,
+          duration,
           path,
           createdAt: Date.now()
         });
@@ -222,6 +227,18 @@ const Scan: React.FC = () => {
     const firstPath = files[0].webkitRelativePath;
     const rootFolderName = firstPath ? firstPath.split('/')[0] : 'Selected folder';
     setSelectedDirectory(rootFolderName);
+    setWebSelectedFiles(files);
+    setError(null);
+    event.target.value = '';
+  }, []);
+
+  const handleWebFilesChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) {
+      return;
+    }
+
+    setSelectedDirectory(`${files.length} audio file${files.length === 1 ? '' : 's'} selected`);
     setWebSelectedFiles(files);
     setError(null);
     event.target.value = '';
@@ -288,13 +305,23 @@ const Scan: React.FC = () => {
 
       <IonContent className="scan-content">
         {isWeb && (
-          <input
-            ref={webDirectoryInputRef}
-            type="file"
-            multiple
-            style={{ display: 'none' }}
-            onChange={handleWebDirectoryChange}
-          />
+          <>
+            <input
+              ref={webDirectoryInputRef}
+              type="file"
+              multiple
+              style={{ display: 'none' }}
+              onChange={handleWebDirectoryChange}
+            />
+            <input
+              ref={webFilesInputRef}
+              type="file"
+              accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.aac,.wma"
+              multiple
+              style={{ display: 'none' }}
+              onChange={handleWebFilesChange}
+            />
+          </>
         )}
         <div className="scan-container">
           {!isScanning && !scanComplete && (
@@ -322,6 +349,17 @@ const Scan: React.FC = () => {
               >
                 Choose Folder
               </IonButton>
+
+              {isWeb && (
+                <IonButton
+                  expand="block"
+                  fill="outline"
+                  onClick={() => webFilesInputRef.current?.click()}
+                  className="choose-folder-btn"
+                >
+                  Choose Audio Files
+                </IonButton>
+              )}
 
               <IonButton
                 expand="block"

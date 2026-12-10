@@ -17,3 +17,7 @@
   color: var(--ember-text-primary);
   font-weight: 600;
 }
+
+.songs-page ion-content {
+  --padding-bottom: var(--tabs-content-bottom-space, 190px);
+}

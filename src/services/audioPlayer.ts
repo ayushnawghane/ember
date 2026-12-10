@@ -7,6 +7,7 @@ import { notificationService } from './notificationService';
 import { equalizerService } from './equalizerService';
 import { storageService } from './storage';
 import { getWaveform, rmsToGainDb } from './waveformService';
+import { getWebAudioBlob } from './webAudioStore';
 
 class AudioPlayerService {
   private audio: HTMLAudioElement | null = null;
@@ -170,7 +171,15 @@ class AudioPlayerService {
       await this.ensureAndroidPlaybackPermission();
       await this.ensureAndroidContentAccess(normalizedSong.path);
       const playbackPath = await this.prepareAndroidPlaybackSource(normalizedSong.path);
-      await this.tryPlaySongSources(this.resolvePlayableSources(playbackPath));
+      const sources = this.resolvePlayableSources(playbackPath);
+      if (!Capacitor.isNativePlatform()) {
+        const webBlob = await getWebAudioBlob(normalizedSong.id);
+        if (webBlob) {
+          this.activeObjectUrl = URL.createObjectURL(webBlob);
+          sources.unshift(this.activeObjectUrl);
+        }
+      }
+      await this.tryPlaySongSources(sources);
       this.state.isPlaying = true;
 
       // Update media session and notification

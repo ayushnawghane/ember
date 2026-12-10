@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   IonPage,
@@ -91,6 +91,7 @@ const Playlists: React.FC = () => {
   const [pendingImportSongs, setPendingImportSongs] = useState<Song[]>([]);
   const [pendingImportSkipped, setPendingImportSkipped] = useState(0);
   const [pendingImportName, setPendingImportName] = useState('');
+  const navigateToNowPlayingRef = useRef(false);
 
   const handleCreatePlaylist = async () => {
     if (newPlaylistName.trim()) {
@@ -377,13 +378,20 @@ const Playlists: React.FC = () => {
           ]}
         />
 
-        {selectedPlaylist && (
-          <IonModal
-            isOpen={!!selectedPlaylist}
-            onDidDismiss={() => setSelectedPlaylist(null)}
-            className="playlist-detail-modal"
-          >
-            <div className="playlist-detail-header">
+        <IonModal
+          isOpen={!!selectedPlaylist}
+          onDidDismiss={() => {
+            setSelectedPlaylist(null);
+            if (navigateToNowPlayingRef.current) {
+              navigateToNowPlayingRef.current = false;
+              history.push('/now-playing');
+            }
+          }}
+          className="playlist-detail-modal"
+        >
+          {selectedPlaylist && (
+            <>
+              <div className="playlist-detail-header">
               <IonButton fill="clear" onClick={() => setSelectedPlaylist(null)}>
                 <IonIcon icon={arrowBack} />
               </IonButton>
@@ -417,8 +425,9 @@ const Playlists: React.FC = () => {
                         key={song.id}
                         button
                         onClick={() => {
+                          navigateToNowPlayingRef.current = true;
                           playQueue(playlistSongs, index);
-                          history.push('/now-playing');
+                          setSelectedPlaylist(null);
                         }}
                       >
                         <IonThumbnail slot="start">
@@ -440,8 +449,9 @@ const Playlists: React.FC = () => {
                 );
               })()}
             </IonContent>
-          </IonModal>
-        )}
+            </>
+          )}
+        </IonModal>
 
         <IonToast
           isOpen={!!exportError}

@@ -4,14 +4,13 @@ A modern, minimalist music player built with Ionic React and Capacitor. Ember fe
 
 ## Features
 
-- **Pseudo-Profile System**: No login required - just set your name and pick an accent color
-- **Local Library Scanning**: Automatically discovers and indexes music files on your device
-- **Modern UI**: Glassmorphism design with dynamic backgrounds and floating controls
-- **Background Playback**: Continue listening while using other apps
-- **Persistent Media Notification Controls**: Spotify-style previous / play-pause / next / close controls from Android notification shade and lock screen controls
-- **Playlist Management**: Create and manage custom playlists
-- **Metadata Extraction**: Automatically reads song titles, artists, albums, and artwork
-- **Offline-First**: All data stored locally on your device
+- **Pseudo-Profile System**: No login required — set your name and pick an accent color
+- **Local Library Scanning**: Automatically discovers and indexes music files on your device, with folder-based browsing
+- **Modern Ember UI**: Warm dark glassmorphism design with dynamic artwork accent extraction and floating controls
+- **Background Playback & Media Controls**: Persistent Android/lock-screen media notification controls (previous, play/pause, next, close, and scrubber)
+- **Audio Tools**: Built-in equalizer presets, waveform seek bar, and lyrics support
+- **Playlists, Queue & Backup**: Create custom playlists, reorder the playback queue, and back up/restore your library locally
+- **Offline-First**: All audio, metadata, and preferences stay on your device
 
 ## Tech Stack
 
@@ -177,10 +176,10 @@ bun run lint
 
 ### Data Flow
 
-1. **FileSystem Plugin** reads audio files from device storage
-2. **Metadata Parser** (jsmediatags) extracts song details and artwork
-3. **Ionic Storage** persists song library and playlists locally
-4. **Audio Player Service** manages playback with background support
+1. **File Scanner (`fileScanner.ts`)** discovers audio files via Capacitor Filesystem / native media APIs and normalizes track metadata
+2. **Ionic Storage (`storage.ts`)** persists the song library, playlists, profile, and player state locally
+3. **Audio Player Service (`audioPlayer.ts`)** manages playback, queue progression, and equalizer integration
+4. **Media & Notification Services (`mediaSessionService.ts`, `notificationService.ts`)** sync lock-screen and Android notification controls
 
 ### State Management
 
@@ -192,16 +191,16 @@ bun run lint
 
 ### Colors
 
-- **Primary**: Aurora Purple (#8B5CF6)
-- **Secondary**: Various accent colors (Ocean Blue, Sunset Orange, Forest Green, Rose Pink, Cyber Cyan)
-- **Background**: Deep dark gradient (#0a0a0f to #12121a)
-- **Glass**: White with 4-8% opacity + 20px blur
+- **Primary Accent**: Ember Red (`#FF3B5C`, dim `#E0304E`, bright `#FF6B85`)
+- **Custom Accents**: User-selectable profile accent colors with dynamic artwork color extraction
+- **Background**: Warm near-black (`#0a0606` to `#120a0a`) with subtle red-tinted surfaces (`#160e0e`–`#2a1a1a`)
+- **Borders & Glass**: Translucent rose-tinted borders (`rgba(255, 100, 120, 0.10)`) and blur overlays
 
 ### Typography
 
-- **Font**: Inter (system fallback)
-- **Headings**: 600-700 weight
-- **Body**: 400-500 weight
+- **Font**: Native OS system font stack (`-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`) for full offline reliability
+- **Headings**: 600–700 weight
+- **Body**: 400–500 weight
 - **Small**: 85% size for metadata
 
 ## License & Distribution

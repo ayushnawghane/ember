@@ -14,6 +14,11 @@
   touch-action: none;
 }
 
+body:has(ion-action-sheet:not(.overlay-hidden), ion-alert:not(.overlay-hidden), ion-modal.show-modal) .mini-player {
+  z-index: 0;
+  pointer-events: none;
+}
+
 .mini-progress-container {
   width: 100%;
   height: 2px;

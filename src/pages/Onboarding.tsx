@@ -36,7 +36,12 @@ const Onboarding: React.FC = () => {
                 <IonText className="input-label">What should we call you?</IonText>
                 <IonInput
                   value={name}
-                  onIonChange={e => setName(e.detail.value || '')}
+                  onIonInput={e => setName(String(e.detail.value ?? ''))}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && canProceed) {
+                      setStep(2);
+                    }
+                  }}
                   placeholder="Enter your name"
                   className="name-input"
                   maxlength={30}

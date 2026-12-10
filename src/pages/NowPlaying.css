@@ -125,7 +125,7 @@
 .floating-actions {
   position: fixed;
   right: 20px;
-  top: 50%;
+  top: 36%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
