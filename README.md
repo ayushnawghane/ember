@@ -33,18 +33,30 @@ src/
 ├── components/        # Reusable UI components
 ├── contexts/          # React Context providers
 │   ├── ProfileContext.tsx   # User profile management
-│   ├── LibraryContext.tsx   # Music library state
-│   └── PlayerContext.tsx    # Audio player state
+│   ├── LibraryContext.tsx   # Music library & playlist state
+│   └── PlayerContext.tsx    # Audio player & queue state
 ├── pages/             # Application pages
 │   ├── Onboarding.tsx       # Welcome & profile setup
-│   ├── Library.tsx          # Music library view
+│   ├── Library.tsx          # Music library overview
+│   ├── Songs.tsx            # Full songs list
+│   ├── FolderView.tsx       # Folder-based browsing
 │   ├── Scan.tsx             # File scanner interface
 │   ├── Playlists.tsx        # Playlist management
-│   └── NowPlaying.tsx       # Full-screen player
+│   ├── Queue.tsx            # Playback queue
+│   ├── NowPlaying.tsx       # Full-screen player
+│   └── Settings.tsx         # App & audio settings
 ├── services/          # Business logic services
-│   ├── storage.ts           # Local storage operations
-│   ├── fileScanner.ts       # Music file discovery
-│   └── audioPlayer.ts       # Audio playback control
+│   ├── storage.ts               # Local storage operations
+│   ├── fileScanner.ts           # Music file discovery
+│   ├── audioPlayer.ts           # Audio playback control
+│   ├── equalizerService.ts      # Audio equalizer presets & bands
+│   ├── lyricsService.ts         # Lyrics parsing & sync
+│   ├── waveformService.ts       # Waveform generation
+│   ├── mediaSessionService.ts   # Web/system media session integration
+│   ├── notificationService.ts   # Native notification & scrubber controls
+│   ├── colorExtractionService.ts# Artwork accent color extraction
+│   ├── searchService.ts         # Library search
+│   └── libraryBackupService.ts  # Library backup & restore
 ├── types/             # TypeScript type definitions
 ├── utils/             # Utility functions
 └── styles/            # Global styles
@@ -54,60 +66,62 @@ src/
 
 ### Prerequisites
 
-- Node.js 18+ 
-- npm or yarn
+- [Bun](https://bun.sh/) 1.1+ (default package manager)
+- Node.js 18+ (for Capacitor CLI / native tooling)
 - Android Studio (for Android builds)
 - Xcode (for iOS builds, macOS only)
 
 ### Installation
 
-1. **Install dependencies:**
+1. **Install dependencies (automatically applies `patches/` via `patch-package`):**
    ```bash
-   npm install
+   bun install
    ```
 
 2. **Build the web app:**
    ```bash
-   npm run build
+   bun run build
    ```
 
 3. **Add mobile platforms:**
    ```bash
    # For Android
-   npx cap add android
-   
+   bunx cap add android
+
    # For iOS
-   npx cap add ios
+   bunx cap add ios
    ```
 
 4. **Sync Capacitor:**
    ```bash
-   npx cap sync
+   bunx cap sync
    ```
 
 5. **Open in IDE:**
    ```bash
    # Android
-   npx cap open android
-   
+   bunx cap open android
+
    # iOS
-   npx cap open ios
+   bunx cap open ios
    ```
+
+> **Note for personal builds:** Before building for your own device, change `appId` and `appName` in `capacitor.config.ts` so your local build does not conflict with official Ember Music releases.
 
 ### Development
 
 ```bash
 # Start development server
-npm run dev
+bun run dev
 
 # Build for production
-npm run build
+bun run build
 
 # Run tests
-npm test
+bun test
 
 # Lint code
-npm run lint
+bun run lint
 ```
 
 ## Permissions
@@ -150,8 +164,8 @@ npm run lint
   ```
 - Sync native projects after dependency changes:
   ```bash
-  npx cap sync android
-  npx cap sync ios
+  bunx cap sync android
+  bunx cap sync ios
   ```
 - Controls provided in notification/lock screen:
   - Previous
@@ -190,6 +204,10 @@ npm run lint
 - **Body**: 400-500 weight
 - **Small**: 85% size for metadata
 
-## License
+## License & Distribution
 
-MIT License
+This repository is **source-available for noncommercial personal and educational use only** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+- You **may** read the code, learn from it, and build it for private/personal use on your own devices.
+- You **may not** upload, publish, redistribute, or monetize builds or forks of this app on Google Play, the Apple App Store, F-Droid, or third-party APK/IPA sites without prior written permission.
+- The **Ember** / **Ember Music** name, logo, artwork, and `com.ember.music` identifier are **All Rights Reserved** — see [NOTICE](NOTICE) for details.

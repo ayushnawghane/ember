@@ -1,0 +1,24 @@
+Ember Music — Brand, Assets, and Store Distribution Notice
+==========================================================
+
+Copyright (c) 2026 Ayush Nawghane. All rights reserved.
+
+1. Source Code License
+   The source code in this repository is made available under the terms in
+   the root `LICENSE` file (noncommercial personal/educational use only; no
+   uploading or redistribution to app stores or public marketplaces).
+
+2. Brand, Artwork, and App Identifier (All Rights Reserved)
+   The following are NOT licensed for redistribution or public use:
+   - The "Ember" and "Ember Music" names, marks, and wordmarks
+   - App icons, splash screens, and brand artwork under `assets/` and `public/`
+   - The official application identifier `com.ember.music`
+
+   If you build this project locally for personal use, please change `appId`
+   and `appName` in `capacitor.config.ts` so your local build does not conflict
+   with official Ember Music releases.
+
+3. Third-Party Dependencies & Patches
+   Third-party packages remain subject to their respective open-source
+   licenses. Repository-local patches under `patches/` are provided alongside
+   the project under the terms of `LICENSE` unless otherwise noted.
